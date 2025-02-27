@@ -13,6 +13,10 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
+      "infoPlist": {
+        "NSCalendarsUsageDescription": "Esta aplicación necesita acceder a tu calendario para agregar eventos.",
+        "NSRemindersUsageDescription": "Esta aplicación necesita acceder a tus recordatorios para gestionar eventos."
+      },
       "supportsTablet": true
     },
     "android": {

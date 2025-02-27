@@ -6,16 +6,48 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "eslint ."
   },
   "dependencies": {
+    "@expo/metro-runtime": "~4.0.0",
+    "@react-native-async-storage/async-storage": "^2.1.0",
+    "@react-native-community/datetimepicker": "^8.2.0",
+    "@react-native-picker/picker": "^2.11.0",
+    "@react-navigation/bottom-tabs": "^7.2.0",
+    "@react-navigation/native": "^7.0.14",
+    "@react-navigation/stack": "^7.1.1",
+    "@unimodules/core": "^7.2.0",
+    "@unimodules/react-native-adapter": "^6.5.0",
+    "axios": "^1.7.9",
     "expo": "~52.0.23",
+    "expo-calendar": "^14.0.6",
+    "expo-image-picker": "~16.0.3",
+    "expo-linear-gradient": "~14.0.1",
     "expo-status-bar": "~2.0.0",
+    "lottie-react-native": "^7.2.1",
     "react": "18.3.1",
-    "react-native": "0.76.5"
+    "react-dom": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-calendars": "^1.1307.0",
+    "react-native-gesture-handler": "^2.22.0",
+    "react-native-image-picker": "^7.2.3",
+    "react-native-linear-gradient": "^2.8.3",
+    "react-native-maps": "^1.20.1",
+    "react-native-pinchable": "^0.2.1",
+    "react-native-reanimated": "^3.16.7",
+    "react-native-skeleton-content": "^1.0.13",
+    "react-native-svg": "^15.11.1",
+    "react-native-toast-notifications": "^3.4.0",
+    "react-native-web": "~0.19.13"
   },
   "devDependencies": {
-    "@babel/core": "^7.20.0"
+    "@babel/core": "^7.20.0",
+    "eslint": "^8.57.0",
+    "eslint-config-expo": "~8.0.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "prettier": "^3.4.2"
   },
   "private": true
 }

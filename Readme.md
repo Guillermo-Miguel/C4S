@@ -1,0 +1,12 @@
+## Recuperar datos del usuario en otras pantallas:
+Cuando necesites acceder a los datos del usuario, simplemente obtén los valores de AsyncStorage:
+
+- import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const loadUserData = async () => {
+  const userData = await AsyncStorage.getItem("userData");
+  if (userData) {
+    const parsedData = JSON.parse(userData);
+    console.log("Datos del usuario recuperados:", parsedData);
+  }
+};

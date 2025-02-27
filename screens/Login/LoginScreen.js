@@ -1,0 +1,253 @@
+import React, { useState, useContext, useEffect } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ImageBackground,
+  StatusBar,
+  Switch,
+  StyleSheet,
+  Alert,
+  Image,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { UserContext } from "../../screens/UserContext";
+import { useToast } from "react-native-toast-notifications";
+import { loginUser } from "../../API/API";
+
+export default function LoginScreen({ navigation }) {
+  const { email, setEmail } = useContext(UserContext); // Usa el contexto
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false); // Estado del switch
+  const toast = useToast();
+
+  useEffect(() => {
+    // Verificar si hay usuario recordado
+    const checkRememberedUser = async () => {
+      const rememberedEmail = await AsyncStorage.getItem("rememberedEmail");
+      const rememberedPassword = await AsyncStorage.getItem("rememberedPassword");
+      const isRemembered = await AsyncStorage.getItem("rememberUser");
+
+      if (isRemembered === "true" && rememberedEmail && rememberedPassword) {
+        setEmail(rememberedEmail);
+        setPassword(rememberedPassword);
+        setRememberMe(true);
+      }
+    };
+    checkRememberedUser();
+  }, []);
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      toast.show("Por favor, ingresa tu correo y contraseña.", {
+        type: "danger",
+        placement: "top",
+        duration: 3000,
+      });
+      return;
+    }
+
+    try {
+      const credentials = { email: email.trim(), password };
+      const userData = await loginUser(credentials);
+
+      // Guardar datos del usuario
+      await AsyncStorage.setItem("userData", JSON.stringify(userData));
+
+      // Guardar email y contraseña si se selecciona "Recordar usuario"
+      if (rememberMe) {
+        await AsyncStorage.setItem("rememberedEmail", email.trim());
+        await AsyncStorage.setItem("rememberedPassword", password);
+        await AsyncStorage.setItem("rememberUser", "true");
+      } else {
+        await AsyncStorage.removeItem("rememberedEmail");
+        await AsyncStorage.removeItem("rememberedPassword");
+        await AsyncStorage.setItem("rememberUser", "false");
+      }
+
+      toast.show("Inicio de sesión exitoso", {
+        type: "success",
+        placement: "top",
+        duration: 3000,
+      });
+
+      // Navegar a la pantalla principal
+      navigation.navigate("Main");
+    } catch (error) {
+      console.error("Error en el inicio de sesión:", error);
+
+      toast.show(
+        error.response?.data?.message || "Correo o contraseña incorrectos",
+        {
+          type: "danger",
+          placement: "top",
+          duration: 3000,
+        }
+      );
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <StatusBar style="light" />
+      <ImageBackground
+        source={{
+          uri: "https://i.pinimg.com/originals/01/a8/02/01a8028bc35cf9cb7db445c2ff3466bb.jpg",
+        }}
+        style={styles.backgroundImage}
+      >
+        <View style={styles.formContainerLogin}>
+          <View style={styles.bannerContainer}>
+                  <Image
+                    source={require("../../assets/l4s.png")} // Reemplaza con tu imagen
+                    style={styles.bannerImage}
+                  />
+                </View>
+          <Text style={styles.title}>Inicia Sesión</Text>
+          <TextInput
+            placeholder="Correo electrónico"
+            placeholderTextColor="#ccc"
+            style={styles.input}
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail} // Actualiza el correo en el contexto
+          />
+          <TextInput
+            placeholder="Contraseña"
+            placeholderTextColor="#ccc"
+            style={styles.input}
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
+          <View style={styles.switchContainer}>
+            <Text style={styles.switchLabel}>Recordar usuario</Text>
+            <Switch
+              value={rememberMe}
+              onValueChange={setRememberMe}
+              trackColor={{ false: "#ccc", true: "#FACC02" }}
+              thumbColor={rememberMe ? "#FACC02" : "#f4f4f4"}
+            />
+          </View>
+          <TouchableOpacity style={styles.modernButton} onPress={handleLogin}>
+            <Text style={styles.modernButtonText}>Iniciar Sesión</Text>
+          </TouchableOpacity>
+          <View style={styles.additionalButtonsContainer}>
+            <TouchableOpacity
+              style={styles.additionalButton}
+              onPress={() => navigation.navigate("Register")}
+            >
+              <Text style={styles.additionalButtonText}>Registrarse</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.additionalButton}
+              onPress={() =>
+                toast.show("Funcionalidad no implementada aún.", {
+                  type: "warning",
+                  placement: "top",
+                  duration: 3000,
+                })
+              }
+            >
+              <Text style={styles.additionalButtonText}>
+                ¿Olvidaste tu contraseña?
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ImageBackground>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+  backgroundImage: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  formContainerLogin: {
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
+    padding: 20,
+    borderRadius: 10,
+    width: "80%",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 24,
+    color: "#fff",
+    marginBottom: 20,
+    fontWeight: "bold",
+  },
+  input: {
+    width: "100%",
+    height: 50,
+    backgroundColor: "#222",
+    borderRadius: 5,
+    paddingHorizontal: 15,
+    color: "#fff",
+    marginBottom: 15,
+  },
+  modernButton: {
+    backgroundColor: "#FACC02",
+    paddingVertical: 15,
+    paddingLeft: 20,
+    paddingRight: 20,
+    borderRadius: 25,
+    width: "100%",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    elevation: 8,
+  },
+  bannerContainer: {
+  
+    alignItems: "center",
+    padding: 10,
+  },
+  bannerImage: {
+    width: 250,
+    height: 60,
+    resizeMode: "contain",
+  },
+  modernButtonText: {
+    color: "black",
+    fontSize: 14,
+    fontWeight: "600",
+    textTransform: "uppercase",
+  },
+  switchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    marginBottom: 20,
+  },
+  switchLabel: {
+    color: "#fff",
+    fontSize: 16,
+  },
+  additionalButtonsContainer: {
+    marginTop: 20,
+    width: "100%",
+    alignItems: "center",
+  },
+  additionalButton: {
+    marginTop: 10,
+  },
+  additionalButtonText: {
+    color: "#1e90ff",
+    fontSize: 16,
+    textDecorationLine: "underline",
+  },
+});

@@ -1,20 +1,168 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState, useEffect } from "react";
+import { View, TouchableOpacity, StyleSheet, Platform, ActivityIndicator } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
+import { FontAwesome, AntDesign } from "@expo/vector-icons";
+import { ToastProvider } from "react-native-toast-notifications";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { UserProvider } from "./screens/UserContext";
+import "react-native-gesture-handler";
+import "react-native-reanimated";
+
+// Importación de pantallas
+import LoginScreen from "./screens/Login/LoginScreen";
+import RegisterScreen from "./screens/Login/Register/RegisterScreen";
+import HomeScreen from "./screens/Home/HomeScreen";
+import FavoritesScreen from "./screens/Favorites/FavoritesScreen";
+import SettingsScreen from "./screens/Settings/SettingsScreen";
+import DetailScreen from "./screens/DetailScreen";
+import VerifyEmailScreen from "./screens/Login/Register/VerifyEmail";
+import SuperSuForm from "./screens/Upload/SuperSuForm";
+import Anuncios from "./screens/Upload/Anuncios";
+import ProfileScreen from "./screens/Profile/Profile";
+
+const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+
+function CustomTabBarButton({ onPress }) {
+  return (
+    <TouchableOpacity
+      style={styles.customButton}
+      onPress={onPress}
+      activeOpacity={0.8}
+    >
+      <View style={styles.innerButton}>
+        <AntDesign name="plus" size={24} color="white" />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false, // Oculta el banner superior en todas las pantallas del Tab.Navigator
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+
+          if (route.name === "Inicio") {
+            iconName = "home";
+          } else if (route.name === "Ajustes") {
+            iconName = "cog";
+          } else if (route.name === "Favoritos") {
+            iconName = "heart";
+          } else if (route.name === "Perfil") {
+            iconName = "user";
+          }
+
+          return <FontAwesome name={iconName} size={size} color={color} />;
+        },
+        tabBarActiveTintColor: "white",
+        tabBarInactiveTintColor: "gray",
+        tabBarStyle: {
+          backgroundColor: "black",
+          borderTopWidth: 0,
+          elevation: 5,
+        },
+      })}
+    >
+      <Tab.Screen name="Inicio" component={HomeScreen} />
+      <Tab.Screen name="Favoritos" component={FavoritesScreen} />
+      <Tab.Screen
+        name="Subir Evento"
+        component={SuperSuForm}
+        options={{
+          tabBarButton: (props) => <CustomTabBarButton {...props} />,
+        }}
+      />
+      <Tab.Screen name="Perfil" component={ProfileScreen} />
+      <Tab.Screen name="Ajustes" component={SettingsScreen} />
+    </Tab.Navigator>
+  );
+}
+
 
 export default function App() {
+  const [initialRoute, setInitialRoute] = useState(null); // Estado para manejar la ruta inicial
+
+  useEffect(() => {
+    const checkRememberUser = async () => {
+      const rememberUser = await AsyncStorage.getItem("rememberUser");
+      if (rememberUser === "true") {
+        setInitialRoute("Main");
+      } else {
+        setInitialRoute("Login");
+      }
+    };
+    checkRememberUser();
+  }, []);
+
+  if (initialRoute === null) {
+    // Mostrar un indicador de carga mientras verificamos la bandera
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="orange" />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <UserProvider>
+      <ToastProvider placement="top" duration={3000} animationType="slide-in">
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName={initialRoute} // Establece la ruta inicial según `rememberUser`
+            screenOptions={{
+              headerShown: false,
+              ...TransitionPresets.SlideFromRightIOS,
+            }}
+          >
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+            <Stack.Screen name="Main" component={MainTabs} />
+            <Stack.Screen name="Detail" component={DetailScreen} />
+            <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+            <Stack.Screen name="SuperSu" component={SuperSuForm} />
+            <Stack.Screen name="Anuncios" component={Anuncios} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ToastProvider>
+    </UserProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  customButton: {
+    top: -20, // Elevar el botón para que sobresalga
+    justifyContent: "center",
+    alignItems: "center",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.5,
+      },
+      android: {
+        elevation: 5,
+      },
+    }),
+  },
+  innerButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "orange",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingContainer: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
   },
 });
