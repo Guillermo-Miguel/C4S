@@ -4,7 +4,7 @@ import { View, TextInput, TouchableOpacity, Text } from "react-native";
 import styles from "../../../styles";
 import { useToast } from "react-native-toast-notifications";
 
-const API_URL = "http://192.168.1.40:9191"; // Cambia por tu URL base
+const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
 const REGISTER_ENDPOINT = "/auth/register-user";
 
 export default function VerifyEmailScreen({ route, navigation }) {

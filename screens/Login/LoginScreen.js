@@ -90,7 +90,7 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light" />
+      <StatusBar style="light"/>
       <ImageBackground
         source={{
           uri: "https://i.pinimg.com/originals/01/a8/02/01a8028bc35cf9cb7db445c2ff3466bb.jpg",

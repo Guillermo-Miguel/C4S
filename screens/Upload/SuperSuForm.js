@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   SafeAreaView,
   View,
@@ -16,6 +16,8 @@ import * as ImagePicker from "expo-image-picker";
 import { Calendar } from "react-native-calendars";
 import { FontAwesome } from "@expo/vector-icons";
 import { createEvent } from "../../API/API"; // Importa la función de la API
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 
 export default function SuperSuForm({ onClose }) {
@@ -33,7 +35,33 @@ export default function SuperSuForm({ onClose }) {
     endTime: "",
     price: "",
     priceUrl: "",
+    user: ""
   });
+
+
+ // Cargar el correo electrónico del usuario desde AsyncStorage
+ useEffect(() => {
+  const loadUserData = async () => {
+    try {
+      const userData = await AsyncStorage.getItem("userData");
+      if (userData) {
+        const parsedData = JSON.parse(userData);
+        console.log("Datos del usuario recuperados:", parsedData);
+        
+        // Asegúrate de que parsedData.email existe antes de actualizar el estado
+        if (parsedData.email) {
+          setFormData((prev) => ({ ...prev, user: parsedData.email }));
+        }
+      }
+    } catch (error) {
+      console.error("Error al recuperar los datos del usuario:", error);
+    }
+  };
+
+  loadUserData();
+}, []);
+
+
 
   const handleSubmit = async () => {
     if (
@@ -42,7 +70,8 @@ export default function SuperSuForm({ onClose }) {
       !formData.startTime ||
       !formData.endTime ||
       !formData.price ||
-      !formData.priceUrl
+      !formData.priceUrl ||
+      !formData.user
     ) {
       Alert.alert("Error", "Por favor completa todos los campos obligatorios.");
       return;

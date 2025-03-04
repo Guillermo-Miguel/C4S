@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   SafeAreaView,
   View,
@@ -8,10 +8,12 @@ import {
   StyleSheet,
   Image,
   Alert,
+  FlatList,
+  ActivityIndicator,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { FontAwesome5 } from "@expo/vector-icons";
-import { UserContext } from "../UserContext";
+import { UserContext } from "../../screens/UserContext";
+import { fetchAllEventsByUser } from "../../API/API";
 
 export default function Profile() {
   const [profileData, setProfileData] = useState({
@@ -21,7 +23,38 @@ export default function Profile() {
     preferences: "Indiferente",
     profilePicture: null,
   });
+
   const [isEditing, setIsEditing] = useState(false);
+  const [events, setEvents] = useState([]); // Estado para guardar los eventos
+  const [loading, setLoading] = useState(false); // Estado de carga
+
+  // Obtener usuario desde el contexto
+  const user = useContext(UserContext);
+  const email = user?.email;
+
+  useEffect(() => {
+    if (email) {
+      loadUserEvents();
+    }
+  }, [email]);
+
+  const loadUserEvents = async () => {
+    if (!email) {
+      console.warn("No hay un email disponible en el contexto.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      console.log("Obteniendo eventos para el email:", email);
+      const data = await fetchAllEventsByUser(email);
+      setEvents(data);
+    } catch (error) {
+      Alert.alert("Error al obtener eventos", error?.message || "Error desconocido");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleProfileImageChange = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -52,25 +85,16 @@ export default function Profile() {
     setIsEditing(!isEditing);
   };
 
-  const selectPreference = (preference) => {
-    setProfileData({ ...profileData, preferences: preference });
-  };
-
-  const { email } = useContext(UserContext); // Accede al contexto para obtener el correo
-
   return (
     <SafeAreaView style={styles.container}>
       {/* Imagen de perfil */}
       <View style={styles.profilePictureContainer}>
-        <TouchableOpacity
-          onPress={handleProfileImageChange}
-          style={styles.centeredContent}
-        >
+        <TouchableOpacity onPress={handleProfileImageChange} style={styles.centeredContent}>
           <Image
             source={
               profileData.profilePicture
                 ? { uri: profileData.profilePicture }
-                : require("../../assets/profile.png") // Cambia por tu ruta de imagen predeterminada
+                : require("../../assets/profile.png")
             }
             style={styles.profileImage}
           />
@@ -80,87 +104,17 @@ export default function Profile() {
       {/* Información del perfil */}
       <View style={styles.profileCard}>
         <View style={styles.infoContainer}>
-          <Text style={styles.userEmail}>{email}</Text>
+          <Text style={styles.userEmail}>{email || "Cargando email..."}</Text>
           <Text style={styles.label}>Nombre:</Text>
           {isEditing ? (
             <TextInput
               style={styles.input}
               value={profileData.name}
-              onChangeText={(text) =>
-                setProfileData({ ...profileData, name: text })
-              }
+              onChangeText={(text) => setProfileData({ ...profileData, name: text })}
             />
           ) : (
             <Text style={styles.infoText}>{profileData.name}</Text>
           )}
-
-          <Text style={styles.label}>Edad:</Text>
-          {isEditing ? (
-            <TextInput
-              style={styles.input}
-              value={profileData.age}
-              keyboardType="numeric"
-              onChangeText={(text) =>
-                setProfileData({ ...profileData, age: text })
-              }
-            />
-          ) : (
-            <Text style={styles.infoText}>{profileData.age} años</Text>
-          )}
-
-          <Text style={styles.label}>Biografía:</Text>
-          {isEditing ? (
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={profileData.bio}
-              onChangeText={(text) =>
-                setProfileData({ ...profileData, bio: text })
-              }
-              multiline
-            />
-          ) : (
-            <Text style={styles.infoText}>{profileData.bio}</Text>
-          )}
-
-          <Text style={styles.label}>Preferencias:</Text>
-          <View style={styles.preferencesContainer}>
-            {["Coches", "Motos", "Indiferente"].map((preference) => (
-              <TouchableOpacity
-                key={preference}
-                style={[
-                  styles.preferenceOption,
-                  profileData.preferences === preference &&
-                    styles.preferenceSelected,
-                ]}
-                onPress={() => isEditing && selectPreference(preference)}
-              >
-                <FontAwesome5
-                  name={
-                    preference === "Coches"
-                      ? "car"
-                      : preference === "Motos"
-                      ? "motorcycle"
-                      : "ellipsis-h"
-                  }
-                  size={24}
-                  style={[
-                    styles.preferenceIcon,
-                    profileData.preferences === preference &&
-                      styles.preferenceIconSelected,
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.preferenceText,
-                    profileData.preferences === preference &&
-                      styles.preferenceTextSelected,
-                  ]}
-                >
-                  {preference}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
         </View>
       </View>
 
@@ -170,10 +124,31 @@ export default function Profile() {
           {isEditing ? "Guardar" : "Editar"}
         </Text>
       </TouchableOpacity>
+
+      {/* Lista de eventos */}
+      <Text style={styles.sectionTitle}>Eventos del usuario</Text>
+      {loading ? (
+        <ActivityIndicator size="large" color="#007bff" />
+      ) : events.length > 0 ? (
+        <FlatList
+          data={events}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.eventCard}>
+              <Text style={styles.eventTitle}>{item.title}</Text>
+              <Text style={styles.eventDate}>{item.date}</Text>
+              <Text style={styles.eventDescription}>{item.description}</Text>
+            </View>
+          )}
+        />
+      ) : (
+        <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
+      )}
     </SafeAreaView>
   );
 }
 
+// 🎨 Estilos
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -198,11 +173,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 10,
     padding: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 5,
     marginBottom: 20,
   },
   infoContainer: {
@@ -222,53 +192,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
   },
-  input: {
-    backgroundColor: "#f9f9f9",
-    borderRadius: 5,
-    padding: 10,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    marginBottom: 15,
-  },
-  textArea: {
-    height: 80,
-    textAlignVertical: "top",
-  },
-  preferencesContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 10,
-  },
-  preferenceOption: {
-    alignItems: "center",
-    justifyContent: "center",
-    flex: 1,
-    marginHorizontal: 5,
-    padding: 10,
-    borderRadius: 10,
-    backgroundColor: "#f9f9f9",
-    borderWidth: 1,
-    borderColor: "#ddd",
-  },
-  preferenceSelected: {
-    borderColor: "#007bff",
-    borderWidth: 2,
-  },
-  preferenceIcon: {
-    color: "#555",
-  },
-  preferenceIconSelected: {
-    color: "#007bff",
-  },
-  preferenceText: {
-    marginTop: 5,
-    fontSize: 14,
-    color: "#555",
-  },
-  preferenceTextSelected: {
-    color: "#007bff",
-  },
   floatingButton: {
     backgroundColor: "#007bff",
     padding: 15,
@@ -278,11 +201,47 @@ const styles = StyleSheet.create({
     right: 20,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 5,
   },
   floatingButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+    marginTop: 20,
+  },
+  eventCard: {
+    backgroundColor: "#fff",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  eventTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 5,
+  },
+  eventDate: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 5,
+  },
+  eventDescription: {
+    fontSize: 14,
+    color: "#444",
+  },
+  noEventsText: {
+    textAlign: "center",
+    color: "#777",
+    fontSize: 16,
+    marginTop: 20,
   },
 });

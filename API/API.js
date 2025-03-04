@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://192.168.1.40:9191"; // Cambia por tu URL base
+const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
+
 
 /**
  * Función para registrar un nuevo usuario
@@ -44,6 +45,25 @@ export const fetchAllEvents = async () => {
 };
 
 
+
+/**
+ * Función para obtener todos los eventos de un usuario
+ * @returns {Promise} - Lista de eventos desde el servidor
+ */
+export const fetchAllEventsByUser = async (user) => {
+  try {
+    //user = "superusuario"
+    console.log("URL completa:", `${API_URL}/evento/userEvents/${user}`);
+
+    const response = await axios.get(`${API_URL}/evento/userEvents/${user}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Error al obtener los eventos";
+  }
+};
+
+
+
 /**
  * Función para crear un nuevo evento
  * @param {Object} eventData - Datos del evento
@@ -55,7 +75,7 @@ export const createEvent = async (eventData) => {
 
     formData.append("title", eventData.title);
     formData.append("description", eventData.description);
-    formData.append("image", "https://eventosmotor.com/wp-content/uploads/2024/10/SAVI2025-AUTO-A4-3mm-HiRes-scaled.jpg");
+    formData.append("image", "https://eventosmotor.com/wp-content/uploads/2025/01/SAVI2025-AUTO-A4-3mm-HiRes-scaled.jpg");
     formData.append("web", eventData.website);
     formData.append("instagram", eventData.instagram);
     formData.append("date", eventData.startDate || eventData.date); // Fecha o rango
@@ -68,6 +88,7 @@ export const createEvent = async (eventData) => {
     formData.append("endHour", eventData.endTime);
     formData.append("price", eventData.price+"€");
     formData.append("urlPrice", eventData.priceUrl);
+    formData.append("user", eventData.user);
 
     const response = await axios.post(`${API_URL}/evento/createEvent`, formData, {
       headers: {
