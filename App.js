@@ -21,6 +21,7 @@ import VerifyEmailScreen from "./screens/Login/Register/VerifyEmail";
 import SuperSuForm from "./screens/Upload/SuperSuForm";
 import Anuncios from "./screens/Upload/Anuncios";
 import ProfileScreen from "./screens/Profile/Profile";
+import EditEvent from "./screens/Profile/EditEvent";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -127,6 +128,8 @@ export default function App() {
             <Stack.Screen name="SuperSu" component={SuperSuForm} />
             <Stack.Screen name="Anuncios" component={Anuncios} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="EditEvent" component={EditEvent} />
+
           </Stack.Navigator>
         </NavigationContainer>
       </ToastProvider>

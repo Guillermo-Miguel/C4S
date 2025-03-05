@@ -114,6 +114,29 @@ export const updateEventoVerificado = async (id) => {
   }
 };
 
+// Función para editar el evento en la API
+export const updateEvent = async (id, eventData) => {
+  try {
+    console.log("Ejecutando updateEvent...");
+    const response = await axios.put(`${API_URL}/evento/updateEvent/${id}`, eventData, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    console.log("Respuesta del servidor:", response.data);
+    
+    // ✅ Si la respuesta es correcta, devolvemos true
+    return true;
+  } catch (error) {
+    console.error("Error en la petición:", error.response?.data || error.message);
+
+    // ❌ Si hay un error, devolvemos false para manejarlo en EditEvent.js
+    return false;
+  }
+};
+
+
+
+
 
 // Función para actualizar el estado de verificated
 export const updateEventoEliminado = async (id) => {

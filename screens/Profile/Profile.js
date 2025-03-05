@@ -14,8 +14,13 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import { UserContext } from "../../screens/UserContext";
 import { fetchAllEventsByUser } from "../../API/API";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Profile() {
+  const navigation = useNavigation();
+  const handleEditEvent = (event) => {
+    navigation.navigate("EditEvent", { event });
+  };
   const [profileData, setProfileData] = useState({
     name: "Nombre de Usuario",
     bio: "Esta es mi biografía.",
@@ -134,11 +139,13 @@ export default function Profile() {
           data={events}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
+            <TouchableOpacity onPress={() => handleEditEvent(item)}>
             <View style={styles.eventCard}>
               <Text style={styles.eventTitle}>{item.title}</Text>
               <Text style={styles.eventDate}>{item.date}</Text>
               <Text style={styles.eventDescription}>{item.description}</Text>
             </View>
+          </TouchableOpacity>
           )}
         />
       ) : (
