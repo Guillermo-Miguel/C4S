@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
+  SafeAreaView,
   View,
   Text,
   TextInput,
@@ -10,33 +11,39 @@ import {
   Animated,
   Modal,
   Image,
+  Alert
 } from "react-native";
+import { FontAwesome5 } from "@expo/vector-icons";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { Picker } from "@react-native-picker/picker";
 import Icon from "react-native-vector-icons/Ionicons";
+import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
 import { updateEvent } from "../../API/API";
 import { provinces } from "../listObjets/provinces"; // Provinces externalizadas
 import { styleOptions } from "../listObjets/styles"; // Provinces externalizadas
+import { priceOptions } from "../listObjets/prices"; // Provinces externalizadas
+
 export default function EditEvent({ route, navigation }) {
   const { event } = route.params;
-  const [eventData, setEventData] = useState({ ...event });
+  // Se carga el estado inicial, incluyendo el valor booleano para "cancel"
+  const [eventData, setEventData] = useState({ ...event, cancel: event.cancel || false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   // Estado para el resultado de la actualización: null, "success" o "error"
   const [updateStatus, setUpdateStatus] = useState(null);
   const progress = useRef(new Animated.Value(0)).current;
 
-  // Estados para el modal de edición de campos
+  // Estados para el modal de edición de campos de texto
   const [modalVisible, setModalVisible] = useState(false);
   const [currentField, setCurrentField] = useState(null);
   const [tempValue, setTempValue] = useState("");
 
-  // Estados para el DateTimePicker (fecha y horas)
+  // Estados para los DateTimePicker (fecha y horas)
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [isStartTimePickerVisible, setStartTimePickerVisible] = useState(false);
   const [isEndTimePickerVisible, setEndTimePickerVisible] = useState(false);
-  // Para mostrar un error si la hora de fin es anterior a la de inicio
+  // Para mostrar error si la hora de fin es anterior a la de inicio
   const [timeError, setTimeError] = useState("");
 
   // Estado para el Picker de provincias (Ubicación)
@@ -45,13 +52,37 @@ export default function EditEvent({ route, navigation }) {
     eventData.site || provinces[0]
   );
 
-  
+  // Estado para el Picker de Estilo (Race, Show, Drift)
   const [isStylePickerVisible, setStylePickerVisible] = useState(false);
   const [selectedStyle, setSelectedStyle] = useState(
     eventData.style || styleOptions[0]
   );
 
-  // Solicitar permisos para acceder a la galería
+  // Estado para el modal de Precio
+  const [isPricePickerVisible, setPricePickerVisible] = useState(false);
+  // Se almacena el precio como string (predefinidos o introducido manualmente)
+  const [customPrice, setCustomPrice] = useState(
+    eventData.price ? eventData.price.toString() : ""
+  );
+  // Estado para controlar si el evento será gratuito (check button)
+  const [freeEvent, setFreeEvent] = useState(false);
+
+  // Estado para el modal del mapa (Coordenadas)
+  const [isMapPickerVisible, setMapPickerVisible] = useState(false);
+  // Estado para las coordenadas seleccionadas
+  const [selectedCoordinates, setSelectedCoordinates] = useState({
+    latitude: eventData.geolocation
+      ? parseFloat(eventData.geolocation.split(",")[0])
+      : 37.1472041,
+    longitude: eventData.geolocation
+      ? parseFloat(eventData.geolocation.split(",")[1])
+      : -3.6762022,
+  });
+
+  // Estado para el modal de confirmación de cancelar el evento
+  const [isCancelConfirmationVisible, setCancelConfirmationVisible] = useState(false);
+
+  // Solicitar permisos para la galería
   useEffect(() => {
     (async () => {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -141,12 +172,8 @@ export default function EditEvent({ route, navigation }) {
   };
 
   // Funciones para el DateTimePicker de fecha
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
-  };
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
-  };
+  const showDatePicker = () => setDatePickerVisibility(true);
+  const hideDatePicker = () => setDatePickerVisibility(false);
   const handleConfirmDate = (date) => {
     const formattedDate = date.toISOString().split("T")[0];
     handleChange("date", formattedDate);
@@ -154,12 +181,8 @@ export default function EditEvent({ route, navigation }) {
   };
 
   // Funciones para el TimePicker de hora de inicio
-  const showStartTimePicker = () => {
-    setStartTimePickerVisible(true);
-  };
-  const hideStartTimePicker = () => {
-    setStartTimePickerVisible(false);
-  };
+  const showStartTimePicker = () => setStartTimePickerVisible(true);
+  const hideStartTimePicker = () => setStartTimePickerVisible(false);
   const handleConfirmStartTime = (date) => {
     const formattedTime =
       date.getHours().toString().padStart(2, "0") +
@@ -170,18 +193,13 @@ export default function EditEvent({ route, navigation }) {
   };
 
   // Funciones para el TimePicker de hora de fin
-  const showEndTimePicker = () => {
-    setEndTimePickerVisible(true);
-  };
-  const hideEndTimePicker = () => {
-    setEndTimePickerVisible(false);
-  };
+  const showEndTimePicker = () => setEndTimePickerVisible(true);
+  const hideEndTimePicker = () => setEndTimePickerVisible(false);
   const handleConfirmEndTime = (date) => {
     const formattedTime =
       date.getHours().toString().padStart(2, "0") +
       ":" +
       date.getMinutes().toString().padStart(2, "0");
-    // Validar que la hora de fin no sea antes que la hora de inicio
     if (eventData.hour) {
       const [startH, startM] = eventData.hour.split(":").map(Number);
       const totalStart = startH * 60 + startM;
@@ -200,27 +218,60 @@ export default function EditEvent({ route, navigation }) {
   };
 
   // Funciones para el Picker de provincias
-  const showProvincePicker = () => {
-    setProvincePickerVisible(true);
-  };
-  const hideProvincePicker = () => {
-    setProvincePickerVisible(false);
-  };
+  const showProvincePicker = () => setProvincePickerVisible(true);
+  const hideProvincePicker = () => setProvincePickerVisible(false);
   const confirmProvince = () => {
     handleChange("site", selectedProvince);
     hideProvincePicker();
   };
 
   // Funciones para el Picker de Estilo
-  const showStylePicker = () => {
-    setStylePickerVisible(true);
-  };
-  const hideStylePicker = () => {
-    setStylePickerVisible(false);
-  };
+  const showStylePicker = () => setStylePickerVisible(true);
+  const hideStylePicker = () => setStylePickerVisible(false);
   const confirmStyle = () => {
     handleChange("style", selectedStyle);
     hideStylePicker();
+  };
+
+  // Funciones para el Picker de Precio
+  const showPricePicker = () => setPricePickerVisible(true);
+  const hidePricePicker = () => setPricePickerVisible(false);
+  const confirmPrice = () => {
+    if (freeEvent) {
+      handleChange("price", "Gratis");
+    } else if (customPrice !== "") {
+      handleChange("price", customPrice);
+    }
+    hidePricePicker();
+  };
+
+  // Funciones para el Picker de Mapa (Coordenadas)
+  const showMapPicker = () => {
+    if (eventData.geolocation) {
+      const coords = eventData.geolocation.split(",");
+      setSelectedCoordinates({
+        latitude: parseFloat(coords[0]),
+        longitude: parseFloat(coords[1]),
+      });
+    }
+    setMapPickerVisible(true);
+  };
+  const hideMapPicker = () => setMapPickerVisible(false);
+  const confirmMapPicker = () => {
+    const formattedCoords =
+      selectedCoordinates.latitude.toFixed(7) +
+      ", " +
+      selectedCoordinates.longitude.toFixed(7);
+    handleChange("geolocation", formattedCoords);
+    hideMapPicker();
+  };
+
+  // Funciones para el modal de confirmación de cancelar el evento
+  const showCancelConfirmation = () => setCancelConfirmationVisible(true);
+  const hideCancelConfirmation = () => setCancelConfirmationVisible(false);
+  const confirmCancelEvent = () => {
+    handleChange("cancel", true);
+    hideCancelConfirmation();
   };
 
   // Lista de campos a editar (excluyendo la imagen)
@@ -255,13 +306,67 @@ export default function EditEvent({ route, navigation }) {
     urlPrice: "link-outline",
   };
 
+  const currentDate = new Date();
+  const eventDate = new Date(event.date);
+  
+  let eventStatus = "";
+  let eventColor = "";
+  
+  if (event.cancel) {
+    eventStatus = "Cancelado";
+    eventColor = "red";
+  } else if (currentDate < eventDate) {
+    eventStatus = "Confirmado";
+    eventColor = "green";
+  } else {
+    eventStatus = "Terminado";
+    eventColor = "grey";
+  }
+    
   return (
+  <SafeAreaView style={styles.safeArea}>
     <View style={styles.mainContainer}>
+      {/* App Bar */}
+      <View style={styles.appBar}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#FFCC00" />
+        </TouchableOpacity>
+        <Text style={styles.appBarTitle}>Editar Evento</Text>
+        {/* Espacio para balancear */}
+        <View style={{ width: 24 }} />
+      </View>
+
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 80 }}
       >
-        <Text style={styles.title}>Editar Evento</Text>
+        <View style={styles.overlayContainer}>
+          
+          <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor}}>
+            {eventStatus}
+          </Text>
+          {event.verificated ? (
+            // Si está verificado
+            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+              {/* Icono de verificado en azul */}
+              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+              {/* Texto indicando que está verificado */}
+              <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
+                Verificado por L4S
+              </Text>
+            </View>
+          ) : (
+            // Si no está verificado
+            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+              {/* Icono de no verificado en gris */}
+              <FontAwesome5 name="times-circle" size={18} color="lightgray" style={{ marginRight: 5 }} />
+              {/* Texto indicando que no está verificado */}
+              <Text style={{ fontSize: 14, fontWeight: "bold", color: "lightgray" }}>
+                Este evento no está verificado
+              </Text>
+            </View>
+          )}
+        </View>
 
         {/* Vista previa de imagen */}
         <TouchableOpacity style={styles.imageContainer} onPress={pickImage}>
@@ -311,10 +416,14 @@ export default function EditEvent({ route, navigation }) {
                   showProvincePicker();
                 } else if (field.key === "style") {
                   showStylePicker();
+                } else if (field.key === "geolocation") {
+                  showMapPicker();
                 } else if (field.key === "hour") {
                   showStartTimePicker();
                 } else if (field.key === "endHour") {
                   showEndTimePicker();
+                } else if (field.key === "price") {
+                  showPricePicker();
                 } else {
                   openModal(field);
                 }
@@ -338,6 +447,13 @@ export default function EditEvent({ route, navigation }) {
             )}
           </View>
         ))}
+    
+        {/* Botón de Cancelar Evento (solo se muestra si el evento no está cancelado) */}
+        {!eventData.cancel && (
+          <TouchableOpacity onPress={showCancelConfirmation} style={styles.cancelEventButton}>
+            <Text style={styles.cancelEventText}>Cancelar Evento</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       {/* Botón fijo de Guardar Cambios */}
@@ -355,7 +471,7 @@ export default function EditEvent({ route, navigation }) {
       <Modal
         visible={modalVisible}
         animationType="slide"
-        transparent={true}
+        transparent
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalContainer}>
@@ -370,7 +486,7 @@ export default function EditEvent({ route, navigation }) {
                   multiline={currentField.key === "description"}
                   value={tempValue}
                   onChangeText={setTempValue}
-                  autoFocus={true}
+                  autoFocus
                 />
                 <View style={styles.modalButtons}>
                   <TouchableOpacity
@@ -392,7 +508,7 @@ export default function EditEvent({ route, navigation }) {
         </View>
       </Modal>
 
-      {/* DateTimePicker Modal para seleccionar fecha */}
+      {/* DateTimePicker Modal para fecha */}
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
@@ -411,7 +527,7 @@ export default function EditEvent({ route, navigation }) {
         confirmTextIOS="Confirmar"
       />
 
-      {/* TimePicker Modal para seleccionar hora de inicio */}
+      {/* TimePicker Modal para hora de inicio */}
       <DateTimePickerModal
         isVisible={isStartTimePickerVisible}
         mode="time"
@@ -430,7 +546,7 @@ export default function EditEvent({ route, navigation }) {
         confirmTextIOS="Confirmar"
       />
 
-      {/* TimePicker Modal para seleccionar hora de fin */}
+      {/* TimePicker Modal para hora de fin */}
       <DateTimePickerModal
         isVisible={isEndTimePickerVisible}
         mode="time"
@@ -521,6 +637,153 @@ export default function EditEvent({ route, navigation }) {
         </View>
       </Modal>
 
+      {/* Modal para el Picker de Precio con Check Button */}
+      <Modal
+        visible={isPricePickerVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={hidePricePicker}
+      >
+        <View style={styles.pickerModalContainer}>
+          <View style={styles.pickerModalContent}>
+            <Text style={[styles.modalTitle, { marginBottom: 10 }]}>
+              Seleccionar Precio
+            </Text>
+            {/* Check Button para marcar como Gratis */}
+            <TouchableOpacity
+              style={styles.checkContainer}
+              onPress={() => setFreeEvent(!freeEvent)}
+            >
+              <Icon
+                name={freeEvent ? "checkbox-outline" : "square-outline"}
+                size={24}
+                color="#fff"
+              />
+              <Text style={styles.checkText}>Evento Gratis</Text>
+            </TouchableOpacity>
+            {/* Si no se marca como Gratis se muestran las opciones e input */}
+            {!freeEvent && (
+              <>
+                <View style={styles.priceOptionsContainer}>
+                  {priceOptions.map((opt, idx) => (
+                    <TouchableOpacity
+                      key={idx}
+                      style={[
+                        styles.priceOptionButton,
+                        customPrice === opt && styles.priceOptionButtonSelected,
+                      ]}
+                      onPress={() => setCustomPrice(opt)}
+                    >
+                      <Text
+                        style={[
+                          styles.priceOptionText,
+                          customPrice === opt && styles.priceOptionTextSelected,
+                        ]}
+                      >
+                        {opt}€
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TextInput
+                  style={styles.priceInput}
+                  placeholder="Otro precio"
+                  placeholderTextColor="#888"
+                  keyboardType="numeric"
+                  value={customPrice}
+                  onChangeText={setCustomPrice}
+                />
+              </>
+            )}
+            <View style={styles.pickerModalButtons}>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={hidePricePicker}
+              >
+                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={confirmPrice}
+              >
+                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal para el Picker de Mapa (Coordenadas) */}
+      <Modal
+        visible={isMapPickerVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={hideMapPicker}
+      >
+        <View style={styles.pickerModalContainer}>
+          <View style={[styles.pickerModalContent, { height: 400 }]}>
+            <MapView
+              style={{ flex: 1, borderRadius: 10 }}
+              initialRegion={{
+                latitude: selectedCoordinates.latitude,
+                longitude: selectedCoordinates.longitude,
+                latitudeDelta: 0.0922,
+                longitudeDelta: 0.0421,
+              }}
+              onPress={(e) =>
+                setSelectedCoordinates(e.nativeEvent.coordinate)
+              }
+            >
+              <Marker coordinate={selectedCoordinates} />
+            </MapView>
+            <View style={styles.pickerModalButtons}>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={hideMapPicker}
+              >
+                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={confirmMapPicker}
+              >
+                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal para confirmar la cancelación del evento */}
+      <Modal
+        visible={isCancelConfirmationVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={hideCancelConfirmation}
+      >
+        <View style={styles.pickerModalContainer}>
+          <View style={[styles.pickerModalContent, { padding: 20 }]}>
+            <Text style={[styles.modalTitle, { marginBottom: 10 }]}>
+              ¿Estás seguro de cancelar el evento?
+            </Text>
+            <View style={styles.pickerModalButtons}>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={hideCancelConfirmation}
+              >
+                <Text style={styles.pickerModalButtonText}>No</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.pickerModalButton}
+                onPress={confirmCancelEvent}
+              >
+                <Text style={styles.pickerModalButtonText}>Sí</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       {/* Modal de progreso centrado */}
       {loading && (
         <Modal visible={loading} transparent animationType="fade">
@@ -533,11 +796,7 @@ export default function EditEvent({ route, navigation }) {
                 </>
               ) : updateStatus === "success" ? (
                 <>
-                  <Icon
-                    name="checkmark-circle-outline"
-                    size={50}
-                    color="green"
-                  />
+                  <Icon name="checkmark-circle-outline" size={50} color="green" />
                   <Text style={styles.loadingText}>Subido con éxito</Text>
                 </>
               ) : (
@@ -570,10 +829,15 @@ export default function EditEvent({ route, navigation }) {
         </Modal>
       )}
     </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
   mainContainer: {
     flex: 1,
     position: "relative",
@@ -581,8 +845,27 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    marginTop: 90,
+    marginTop: 70, // Se ajusta para dejar espacio al App Bar
     backgroundColor: "#000",
+  },
+  appBar: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 60,
+    backgroundColor: "#000",
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    zIndex: 1000,
+  },
+  appBarTitle: {
+    flex: 1,
+    textAlign: "center",
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "bold",
   },
   title: {
     fontSize: 24,
@@ -652,7 +935,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     left: 20,
     right: 20,
-    backgroundColor: "#007bff",
+    backgroundColor: "#FFCC00",
     paddingVertical: 15,
     borderRadius: 8,
     alignItems: "center",
@@ -771,5 +1054,64 @@ const styles = StyleSheet.create({
   pickerModalButtonText: {
     color: "#fff",
     fontSize: 16,
+  },
+  // Estilos para el modal de precio
+  priceOptionsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginBottom: 10,
+  },
+  priceOptionButton: {
+    borderWidth: 1,
+    borderColor: "#007bff",
+    borderRadius: 5,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    marginHorizontal: 5,
+  },
+  priceOptionButtonSelected: {
+    backgroundColor: "#007bff",
+  },
+  priceOptionText: {
+    color: "#007bff",
+    fontWeight: "bold",
+  },
+  priceOptionTextSelected: {
+    color: "#fff",
+  },
+  priceInput: {
+    backgroundColor: "#222",
+    color: "#fff",
+    borderWidth: 1,
+    borderColor: "#444",
+    borderRadius: 5,
+    padding: 10,
+    marginBottom: 10,
+  },
+  // Estilos para el check button en precio
+  checkContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  checkText: {
+    color: "#fff",
+    fontSize: 16,
+    marginLeft: 10,
+  },
+  // Estilos para el botón de cancelar evento
+  cancelEventButton: {
+    marginVertical: 20,
+    alignItems: "center",
+  },
+  cancelEventText: {
+    color: "red",
+    fontSize: 16,
+  },
+  overlayContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
 });
