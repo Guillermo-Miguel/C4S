@@ -97,6 +97,8 @@ export default function EditEvent({ route, navigation }) {
   };
 
   const handleSave = async () => {
+
+
     setLoading(true);
     setUpdateStatus(null);
     setError(null);
@@ -166,8 +168,8 @@ export default function EditEvent({ route, navigation }) {
       aspect: [4, 3],
       quality: 1,
     });
-    if (!result.cancelled) {
-      handleChange("image", result.uri);
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      handleChange("image", result.assets[0].uri);
     }
   };
 
@@ -370,20 +372,24 @@ export default function EditEvent({ route, navigation }) {
 
         {/* Vista previa de imagen */}
         <TouchableOpacity style={styles.imageContainer} onPress={pickImage}>
-          {eventData.image ? (
-            <Image
-              source={{ uri: eventData.image }}
-              style={styles.imagePreview}
-            />
-          ) : (
-            <View style={styles.imagePlaceholder}>
-              <Icon name="image-outline" size={50} color="#ccc" />
-              <Text style={styles.imagePlaceholderText}>
-                Selecciona una imagen
-              </Text>
-            </View>
-          )}
-        </TouchableOpacity>
+  {eventData.image ? (
+    <Image
+      source={{
+        uri:
+          eventData.image.startsWith("http") || eventData.image.startsWith("file://")
+            ? eventData.image
+            : `data:image/jpeg;base64,${eventData.image}`,
+      }}
+      style={styles.imagePreview}
+    />
+  ) : (
+    <View style={styles.imagePlaceholder}>
+      <Icon name="image-outline" size={50} color="#ccc" />
+      <Text style={styles.imagePlaceholderText}>Selecciona una imagen</Text>
+    </View>
+  )}
+</TouchableOpacity>
+
 
         {/* Campo de Título */}
         <TouchableOpacity

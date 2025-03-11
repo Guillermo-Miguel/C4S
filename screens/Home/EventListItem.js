@@ -26,11 +26,12 @@ export default function EventListItem({
         onPress={() => navigation.navigate("Detail", { item })}
         style={styles.imageContainer}
       >
-        <ImageBackground
-          source={{ uri: item.image }}
-          style={styles.listImage}
-          imageStyle={{ borderRadius: 10 }}
-        />
+<ImageBackground
+  source={{ uri: `data:image/jpeg;base64,${item.image}` }}
+  style={styles.listImage}
+  imageStyle={{ borderRadius: 10 }}
+/>
+
       </TouchableOpacity>
       <View style={styles.textContainer}>
         <Text style={styles.listTitle}>{item.title}</Text>

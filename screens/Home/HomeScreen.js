@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import {
+  SafeAreaView,
   View,
   FlatList,
   TouchableOpacity,
   Text,
   TextInput,
   StyleSheet,
-  Animated,
   Alert,
+  Image,
 } from "react-native";
 import { MaterialIcons, FontAwesome } from "@expo/vector-icons";
 import LottieView from "lottie-react-native";
@@ -15,7 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import FilterModal from "../Models/FilterModal";
 import OrderModal from "../Models/OrderModal";
 import EventListItem from "./EventListItem";
-import { fetchAllEvents } from "../../API/API"; // Importa la función externalizada
+import { fetchAllEvents } from "../../API/API";
 
 export default function HomeScreen({ navigation }) {
   const [favorites, setFavorites] = useState([]);
@@ -29,24 +30,20 @@ export default function HomeScreen({ navigation }) {
     selectedStyle: "Todos",
     selectedVerification: "Todos",
   });
-  const [data, setData] = useState([]); // Estado para almacenar los datos de eventos
-  const [refreshing, setRefreshing] = useState(false); // Estado para "Pull to Refresh"
-  const [showSearchBar, setShowSearchBar] = useState(true); // Estado para controlar la visibilidad del buscador
-  const [searchBarOpacity] = useState(new Animated.Value(1)); // Estado de animación para opacidad
+  const [data, setData] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Obtener datos del backend
+  // Cargar eventos desde la API
   const loadEvents = async () => {
     try {
-      const events = await fetchAllEvents(); // Llama a la función externalizada
+      const events = await fetchAllEvents();
       setData(events);
-      setFilteredData(events); // Inicializa el estado filtrado con todos los datos
+      setFilteredData(events);
     } catch (error) {
       console.error("Error al cargar eventos:", error);
     }
   };
 
-
-  // Función para manejar la recarga con confirmación
   const handleRefreshWithConfirmation = () => {
     Alert.alert(
       "Recargar eventos",
@@ -56,39 +53,32 @@ export default function HomeScreen({ navigation }) {
         {
           text: "Aceptar",
           onPress: async () => {
-            // Limpiar filtros y recargar eventos
             setFilters({
               selectedDates: {},
               selectedRegion: "Todas",
               selectedStyle: "Todos",
               selectedVerification: "Todos",
             });
-            await handleRefresh(); // Llamar a la función original de recarga
+            await handleRefresh();
           },
         },
       ]
     );
   };
 
-
-
   const countActiveFilters = (filters) => {
     let count = 0;
-  
-    // Comprobar cada filtro
-    if (Object.keys(filters.selectedDates).length > 0) count++; // Fechas
-    if (filters.selectedRegion !== "Todas") count++; // Región
-    if (filters.selectedStyle !== "Todos") count++; // Estilo
-    if (filters.selectedVerification !== "Todos") count++; // Verificación
-  
+    if (Object.keys(filters.selectedDates).length > 0) count++;
+    if (filters.selectedRegion !== "Todas") count++;
+    if (filters.selectedStyle !== "Todos") count++;
+    if (filters.selectedVerification !== "Todos") count++;
     return count;
   };
 
-  // Función para manejar la recarga
   const handleRefresh = async () => {
-    setRefreshing(true); // Inicia el estado de refresco
-    await loadEvents(); // Vuelve a cargar los eventos
-    setRefreshing(false); // Finaliza el estado de refresco
+    setRefreshing(true);
+    await loadEvents();
+    setRefreshing(false);
   };
 
   useEffect(() => {
@@ -106,12 +96,11 @@ export default function HomeScreen({ navigation }) {
   }, []);
 
   useEffect(() => {
-    // Filtrar datos por el término de búsqueda
     const filtered = applyFilters(data, filters).filter((item) =>
       item.title.toLowerCase().includes(searchQuery.toLowerCase())
     );
     setFilteredData(filtered);
-  }, [searchQuery, filters]); // Actualiza cada vez que cambie el término de búsqueda o los filtros
+  }, [searchQuery, filters]);
 
   const toggleFavorite = async (item) => {
     let updatedFavorites;
@@ -126,34 +115,25 @@ export default function HomeScreen({ navigation }) {
 
   const applyFilters = (events, filters) => {
     let filtered = [...events];
-    // Filtrar por fechas
     if (Object.keys(filters.selectedDates).length > 0) {
       const dates = Object.keys(filters.selectedDates);
       const startDate = new Date(dates[0]);
       const endDate = new Date(dates[dates.length - 1]);
-
       filtered = filtered.filter((item) => {
         const eventDate = new Date(item.date);
         return eventDate >= startDate && eventDate <= endDate;
       });
     }
-
-    // Filtrar por región
     if (filters.selectedRegion !== "Todas") {
       filtered = filtered.filter((item) => item.site === filters.selectedRegion);
     }
-
-    // Filtrar por estilo
     if (filters.selectedStyle !== "Todos") {
       filtered = filtered.filter((item) => item.style === filters.selectedStyle);
     }
-
-    // Filtrar por verificación
     if (filters.selectedVerification !== "Todos") {
       const isVerified = filters.selectedVerification === "Verificado";
       filtered = filtered.filter((item) => item.verificated === isVerified);
     }
-
     return filtered;
   };
 
@@ -179,36 +159,25 @@ export default function HomeScreen({ navigation }) {
     setFilteredData(sorted);
   };
 
-  // Detectar el desplazamiento en la lista
-  const handleScroll = (event) => {
-    const contentOffsetY = event.nativeEvent.contentOffset.y;
-    // Si el desplazamiento es mayor a 100, comenzamos a ocultar el buscador
-    if (contentOffsetY > 100 && showSearchBar) {
-      setShowSearchBar(false);
-      // Animar la opacidad para que se desvanezca
-      Animated.timing(searchBarOpacity, {
-        toValue: 0, // Opacidad cero
-        duration: 300, // Duración de la animación (300ms)
-        useNativeDriver: true,
-      }).start();
-    } else if (contentOffsetY <= 100 && !showSearchBar) {
-      setShowSearchBar(true);
-      // Animar la opacidad para que se muestre
-      Animated.timing(searchBarOpacity, {
-        toValue: 1, // Opacidad completa
-        duration: 300, // Duración de la animación (300ms)
-        useNativeDriver: true,
-      }).start();
-    }
-  };
-
   return (
-    <View style={styles.screenContainerInicio}>
-      {/* Barra de búsqueda */}
-      <Animated.View style={[styles.searchBarContainer, { opacity: searchBarOpacity }]}>
-        {showSearchBar && (
+    <SafeAreaView style={styles.safeArea}>
+        {/* AppBar con banner */}
+        <View style={styles.bannerContainer}>
+          <Image
+            source={require("../../assets/l4s.png")}
+            style={styles.bannerImage}
+          />
+        </View>
+
+        {/* Barra de búsqueda siempre visible */}
+        <View style={styles.searchBarContainer}>
           <View style={styles.searchInputContainer}>
-            <FontAwesome name="search" size={16} color="#888" style={styles.searchIcon} />
+            <FontAwesome
+              name="search"
+              size={16}
+              color="#888"
+              style={styles.searchIcon}
+            />
             <TextInput
               style={styles.searchBarInput}
               placeholder="Buscar eventos"
@@ -217,107 +186,138 @@ export default function HomeScreen({ navigation }) {
               onChangeText={setSearchQuery}
             />
           </View>
-        )}
-      </Animated.View>
-  
-      {/* Botones de filtros y relevancia */}
-      <View style={styles.optionsContainer}>
-        <TouchableOpacity style={styles.optionButton} onPress={() => setIsFilterVisible(true)}>
-          <MaterialIcons name="tune" size={20} color="#333" />
-          <Text style={styles.optionText}>Filtros</Text>
-          {countActiveFilters(filters) > 0 && (
-            <View style={styles.filterBadge}>
-              <Text style={styles.filterBadgeText}>{countActiveFilters(filters)}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-        <View style={styles.separator} />
-        <TouchableOpacity style={styles.optionButton} onPress={() => setIsOrderVisible(true)}>
-          <MaterialIcons name="sort" size={20} color="#333" />
-          <Text style={styles.optionText}>Relevancia</Text>
-        </TouchableOpacity>
-      </View>
-
-     {/* Lista de eventos */}
-     {filteredData.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <LottieView
-            source={require("../../assets/animations/empty.json")}
-            autoPlay
-            loop
-            style={styles.lottieAnimation}
-          />
-          <Text style={styles.emptyText}>
-            No se encontraron resultados para tu búsqueda.
-          </Text>
         </View>
-      ) : (
-        <FlatList
-          data={filteredData}
-          renderItem={({ item }) => (
-            <EventListItem
-              item={item}
-              navigation={navigation}
-              toggleFavorite={toggleFavorite}
-              isFavorite={favorites.some((fav) => fav.id === item.id)}
-            />
-          )}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContainer}
-          refreshing={refreshing}
-          onRefresh={handleRefreshWithConfirmation} // Usar la nueva función
-          onScroll={handleScroll}
-        />
-      )}
 
-      {/* Modales */}
-      <OrderModal
-        visible={isOrderVisible}
-        onClose={() => setIsOrderVisible(false)}
-        onSort={(criteria) => sortData(criteria)}
-      />
-      <FilterModal
-        visible={isFilterVisible}
-        onClose={(appliedFilters) => {
-          setIsFilterVisible(false);
-          setFilters(appliedFilters);
-        }}
-        filters={filters}
-        setFilters={setFilters}
-      />
-    </View>
+        {/* Botones de filtros y relevancia */}
+        <View style={styles.optionsContainer}>
+          <TouchableOpacity
+            style={styles.optionButton}
+            onPress={() => setIsFilterVisible(true)}
+          >
+            <MaterialIcons name="tune" size={20} color="#fff" />
+            <Text style={styles.optionText}>Filtros</Text>
+            {countActiveFilters(filters) > 0 && (
+              <View style={styles.filterBadge}>
+                <Text style={styles.filterBadgeText}>
+                  {countActiveFilters(filters)}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <View style={styles.separator} />
+          <TouchableOpacity
+            style={styles.optionButton}
+            onPress={() => setIsOrderVisible(true)}
+          >
+            <MaterialIcons name="sort" size={20} color="#fff" />
+            <Text style={styles.optionText}>Relevancia</Text>
+          </TouchableOpacity>
+        </View>
+                <View style={styles.screenContainer}>
+
+        {/* Lista de eventos o animación de "no resultados" */}
+        {filteredData.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <LottieView
+              source={require("../../assets/animations/empty.json")}
+              autoPlay
+              loop
+              style={styles.lottieAnimation}
+            />
+            <Text style={styles.emptyText}>
+              No se encontraron resultados para tu búsqueda.
+            </Text>
+          </View>
+        ) : (
+          <FlatList
+            data={filteredData}
+            renderItem={({ item }) => (
+              <EventListItem
+                item={item}
+                navigation={navigation}
+                toggleFavorite={toggleFavorite}
+                isFavorite={favorites.some((fav) => fav.id === item.id)}
+              />
+            )}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.listContainer}
+            refreshing={refreshing}
+            onRefresh={handleRefreshWithConfirmation}
+          />
+        )}
+
+        {/* Modales */}
+        <OrderModal
+          visible={isOrderVisible}
+          onClose={() => setIsOrderVisible(false)}
+          onSort={(criteria) => sortData(criteria)}
+        />
+        <FilterModal
+          visible={isFilterVisible}
+          onClose={(appliedFilters) => {
+            setIsFilterVisible(false);
+            setFilters(appliedFilters);
+          }}
+          filters={filters}
+          setFilters={setFilters}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  // Mantén los estilos como están
-  screenContainerInicio: {
+  safeArea: {
     flex: 1,
-    marginTop: 60,
-    justifyContent: "center",
-    alignItems: "stretch",
+    backgroundColor: "#000",
+  },
+  screenContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    backgroundColor: "#000",
+  },
+  bannerContainer: {
+   
+    alignItems: "center",
+    marginVertical: 20,
+  },
+  bannerImage: {
+    width: "100%",
+    height: 50,
+    resizeMode: "contain",
   },
   searchBarContainer: {
-    flexDirection: "column",
-    backgroundColor: "#f9f9f9",
+    backgroundColor: "#121212",
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    marginBottom: 10,
+    paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: "#444",
+    marginBottom: 10,
+  },
+  searchInputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#121212",
+    borderRadius: 20,
+    paddingHorizontal: 10,
+  },
+  searchBarInput: {
+    flex: 1,
+    fontSize: 16,
+    color: "#fff",
+    height: 40,
+  },
+  searchIcon: {
+    marginRight: 8,
   },
   optionsContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
+    backgroundColor: "#121212",
     borderRadius: 10,
     padding: 5,
-  },
-  optionText: {
-    fontSize: 17,
-    color: "#333",
-    marginLeft: 5,
+    marginBottom: 10,
   },
   optionButton: {
     flexDirection: "row",
@@ -325,6 +325,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 15,
     position: "relative",
+  },
+  optionText: {
+    fontSize: 17,
+    color: "#fff",
+    marginLeft: 5,
   },
   filterBadge: {
     position: "absolute",
@@ -345,46 +350,24 @@ const styles = StyleSheet.create({
   separator: {
     width: 1,
     height: "60%",
-    backgroundColor: "#ddd",
+    backgroundColor: "#444",
   },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    paddingVertical: 20,
   },
   lottieAnimation: {
-    width: 250,
-    height: 250,
+    width: 150,
+    height: 150,
   },
   emptyText: {
     fontSize: 18,
-    color: "#777",
+    color: "#aaa",
     marginTop: 20,
   },
   listContainer: {
     paddingBottom: 100,
-    paddingHorizontal: 10,
-  },
-  searchInputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginBottom: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  searchBarInput: {
-    flex: 1,
-    fontSize: 16,
-    color: "#333",
-    height: 40,
-  },
-  searchIcon: {
-    marginRight: 8,
   },
 });

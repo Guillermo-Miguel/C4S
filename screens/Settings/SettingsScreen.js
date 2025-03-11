@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
+  SafeAreaView,
   View,
   TouchableOpacity,
   Text,
@@ -7,24 +8,22 @@ import {
   Linking,
   Alert,
   Image,
+  StyleSheet,
 } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage"; // Importa AsyncStorage
-
-import styles from "../../styles";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../UserContext";
 
 export default function SettingsScreen({ navigation }) {
-  const { email, setEmail } = useContext(UserContext); // Accede al contexto para obtener el correo y el setter
-  const [role, setRole] = useState(null); // Estado para almacenar el rol del usuario
+  const { email, setEmail } = useContext(UserContext);
+  const [role, setRole] = useState(null);
 
   useEffect(() => {
-    // Recupera el rol del usuario desde AsyncStorage
     const fetchRole = async () => {
       const userData = await AsyncStorage.getItem("userData");
       if (userData) {
         const parsedData = JSON.parse(userData);
-        setRole(parsedData.roles[0]); // Supongo que roles es un array
+        setRole(parsedData.roles[0]);
       }
     };
 
@@ -41,16 +40,13 @@ export default function SettingsScreen({ navigation }) {
           text: "Cerrar Sesión",
           style: "destructive",
           onPress: async () => {
-            // Limpia la memoria
             await AsyncStorage.removeItem("userData");
             await AsyncStorage.removeItem("rememberedEmail");
             await AsyncStorage.removeItem("rememberedPassword");
             await AsyncStorage.removeItem("rememberUser");
 
-            // Limpia el contexto
             setEmail("");
 
-            // Navega al inicio de sesión
             navigation.reset({
               index: 0,
               routes: [{ name: "Login" }],
@@ -73,7 +69,8 @@ export default function SettingsScreen({ navigation }) {
       key: "2",
       title: "Contacta con nosotros",
       icon: "envelope",
-      action: () => Linking.openURL("mailto:live4speedofficial@gmail.com"),
+      action: () =>
+        Linking.openURL("mailto:live4speedofficial@gmail.com"),
     },
     {
       key: "3",
@@ -83,14 +80,7 @@ export default function SettingsScreen({ navigation }) {
     },
   ];
 
-  // Agregar opciones adicionales si el rol es "ROLE_MODERADOR"
   if (role === "ROLE_MODERADOR") {
-   /* settingsOptions.push({
-      key: "4",
-      title: "Super Su",
-      icon: "user-secret",
-      action: () => navigation.navigate("SuperSu"),
-    });*/
     settingsOptions.push({
       key: "4",
       title: "Administrar Anuncios",
@@ -100,23 +90,62 @@ export default function SettingsScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.containerSettings}>
-       <View style={styles.bannerContainer}>
-                        <Image
-                          source={require("../../assets/l4s.png")} // Reemplaza con tu imagen
-                          style={styles.bannerImage}
-                        />
-                      </View>
-      <FlatList
-        data={settingsOptions}
-        keyExtractor={(item) => item.key}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.settingsOption} onPress={item.action}>
-            <FontAwesome name={item.icon} size={24} color="#1e90ff" />
-            <Text style={styles.settingsOptionText}>{item.title}</Text>
-          </TouchableOpacity>
-        )}
-      />
-    </View>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        <View style={styles.bannerContainer}>
+          <Image
+            source={require("../../assets/l4s.png")}
+            style={styles.bannerImage}
+          />
+        </View>
+        <FlatList
+          data={settingsOptions}
+          keyExtractor={(item) => item.key}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.optionContainer}
+              onPress={item.action}
+            >
+              <FontAwesome name={item.icon} size={24} color="#1e90ff" />
+              <Text style={styles.optionText}>{item.title}</Text>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#000",
+  },
+  bannerContainer: {
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  bannerImage: {
+    width: 200,
+    height: 100,
+    resizeMode: "contain",
+  },
+  optionContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#121212",
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+  optionText: {
+    color: "#fff",
+    fontSize: 16,
+    marginLeft: 10,
+  },
+});

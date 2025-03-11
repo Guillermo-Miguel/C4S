@@ -144,11 +144,11 @@ export default function DetailScreen({ route }) {
       showsVerticalScrollIndicator={false}
     >
       {/* Imagen principal con overlay */}
-      <ImageBackground
-  source={{ uri: item.image }}
-  style={styles.detailImage}
-  imageStyle={{ opacity: 0.7 }}
->
+  <ImageBackground
+        source={{ uri: `data:image/jpeg;base64,${item.image}`}}
+        style={styles.detailImage}
+        imageStyle={{ opacity: 0.7 }}
+      >
   <View style={styles.overlayContainer}>
     <Text style={styles.overlayTitle}>{item.title}</Text>
     {item.verificated ? (
@@ -208,7 +208,7 @@ export default function DetailScreen({ route }) {
   <Text style={styles.sectionTitle}>Cartel</Text>
   <View style={styles.sectionBox}>
     <ZoomableImage
-      source={{ uri: item.image }}
+      source={{ uri: `data:image/jpeg;base64,${item.image}` }}
       style={styles.sectionImage}
     />
   </View>

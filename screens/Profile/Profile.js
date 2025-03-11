@@ -3,39 +3,25 @@ import {
   SafeAreaView,
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   StyleSheet,
-  Image,
-  Alert,
-  FlatList,
   ActivityIndicator,
+  FlatList,
+  TouchableOpacity,
 } from "react-native";
-import * as ImagePicker from "expo-image-picker";
+import LottieView from "lottie-react-native";
 import { UserContext } from "../../screens/UserContext";
 import { fetchAllEventsByUser } from "../../API/API";
 import { useNavigation } from "@react-navigation/native";
 
 export default function Profile() {
-  const navigation = useNavigation();
-  const handleEditEvent = (event) => {
-    navigation.navigate("EditEvent", { event });
-  };
-  const [profileData, setProfileData] = useState({
-    name: "Nombre de Usuario",
-    bio: "Esta es mi biografía.",
-    age: "25",
-    preferences: "Indiferente",
-    profilePicture: null,
-  });
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [events, setEvents] = useState([]); // Estado para guardar los eventos
-  const [loading, setLoading] = useState(false); // Estado de carga
-
-  // Obtener usuario desde el contexto
   const user = useContext(UserContext);
   const email = user?.email;
+  const navigation = useNavigation();
+
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(false);
+  // "asc": eventos ordenados de fecha más cercana, "desc": de fecha más lejana
+  const [sortOrder, setSortOrder] = useState("asc");
 
   useEffect(() => {
     if (email) {
@@ -44,184 +30,186 @@ export default function Profile() {
   }, [email]);
 
   const loadUserEvents = async () => {
-    if (!email) {
-      console.warn("No hay un email disponible en el contexto.");
-      return;
-    }
-
+    if (!email) return;
     setLoading(true);
     try {
-      console.log("Obteniendo eventos para el email:", email);
       const data = await fetchAllEventsByUser(email);
       setEvents(data);
     } catch (error) {
-      Alert.alert("Error al obtener eventos", error?.message || "Error desconocido");
+      console.error("Error al obtener eventos:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleProfileImageChange = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      Alert.alert(
-        "Permiso denegado",
-        "Se requiere acceso a la galería para cambiar la imagen de perfil."
-      );
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 1,
-    });
-
-    if (!result.canceled) {
-      setProfileData({ ...profileData, profilePicture: result.assets[0].uri });
-    }
+  const handleEditEvent = (event) => {
+    navigation.navigate("EditEvent", { event });
   };
 
-  const toggleEdit = () => {
-    if (isEditing) {
-      Alert.alert("Perfil actualizado", "Tu perfil ha sido actualizado.");
-    }
-    setIsEditing(!isEditing);
+  const toggleSortOrder = () => {
+    setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
+  };
+
+  // Ordenamos los eventos según la fecha
+  const sortedEvents = [...events].sort((a, b) => {
+    const dateA = new Date(a.date);
+    const dateB = new Date(b.date);
+    return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+  });
+
+  const renderEvent = ({ item }) => {
+    const eventDate = new Date(item.date);
+    const currentDate = new Date();
+    // Si la fecha del evento es futura o actual, se muestra en verde; de lo contrario, en rojo.
+    const dateColor = eventDate >= currentDate ? "green" : "red";
+
+    return (
+      <TouchableOpacity onPress={() => handleEditEvent(item)}>
+        <View style={styles.eventCard}>
+          <Text style={styles.eventTitle}>{item.title}</Text>
+          <Text style={[styles.eventDate, { color: dateColor }]}>{item.date}</Text>
+          <Text style={styles.eventDescription}>{item.description}</Text>
+        </View>
+      </TouchableOpacity>
+    );
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Imagen de perfil */}
-      <View style={styles.profilePictureContainer}>
-        <TouchableOpacity onPress={handleProfileImageChange} style={styles.centeredContent}>
-          <Image
-            source={
-              profileData.profilePicture
-                ? { uri: profileData.profilePicture }
-                : require("../../assets/profile.png")
-            }
-            style={styles.profileImage}
-          />
-        </TouchableOpacity>
-      </View>
-
-      {/* Información del perfil */}
-      <View style={styles.profileCard}>
-        <View style={styles.infoContainer}>
-          <Text style={styles.userEmail}>{email || "Cargando email..."}</Text>
-          <Text style={styles.label}>Nombre:</Text>
-          {isEditing ? (
-            <TextInput
-              style={styles.input}
-              value={profileData.name}
-              onChangeText={(text) => setProfileData({ ...profileData, name: text })}
-            />
-          ) : (
-            <Text style={styles.infoText}>{profileData.name}</Text>
-          )}
-        </View>
-      </View>
-
-      {/* Botón flotante para editar */}
-      <TouchableOpacity style={styles.floatingButton} onPress={toggleEdit}>
-        <Text style={styles.floatingButtonText}>
-          {isEditing ? "Guardar" : "Editar"}
-        </Text>
-      </TouchableOpacity>
-
-      {/* Lista de eventos */}
-      <Text style={styles.sectionTitle}>Eventos del usuario</Text>
-      {loading ? (
-        <ActivityIndicator size="large" color="#007bff" />
-      ) : events.length > 0 ? (
-        <FlatList
-          data={events}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => handleEditEvent(item)}>
-            <View style={styles.eventCard}>
-              <Text style={styles.eventTitle}>{item.title}</Text>
-              <Text style={styles.eventDate}>{item.date}</Text>
-              <Text style={styles.eventDescription}>{item.description}</Text>
-            </View>
-          </TouchableOpacity>
-          )}
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.mainContainer}>
+        {/* Encabezado de información del usuario */}
+        <Text style={styles.headerTitle}>Información del Usuario</Text>
+        {/* Animación JSON */}
+        <LottieView
+          source={require("../../assets/animations/profile.json")}
+          autoPlay
+          loop
+          style={styles.lottieAnimation}
         />
-      ) : (
-        <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
-      )}
+        {/* Tarjeta con datos del usuario */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Username:</Text>
+            <Text style={styles.infoValue}>{user?.username || "N/A"}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Email:</Text>
+            <Text style={styles.infoValue}>{user?.email || "N/A"}</Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>Edad:</Text>
+            <Text style={styles.infoValue}>{user?.age || "N/A"}</Text>
+          </View>
+        </View>
+
+        {/* Encabezado de eventos en una sola fila */}
+        <View style={styles.eventsHeader}>
+          <Text style={styles.sectionTitle}>Mis eventos</Text>
+          <View style={styles.orderContainer}>
+            <Text style={styles.orderLabel}>Ordenar:</Text>
+            <TouchableOpacity onPress={toggleSortOrder} style={styles.sortButton}>
+              <Text style={styles.sortButtonText}>
+                {sortOrder === "asc" ? "Más Cercano" : "Más Lejano"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {loading ? (
+          <ActivityIndicator size="large" color="#007bff" />
+        ) : sortedEvents.length > 0 ? (
+          <FlatList
+            data={sortedEvents}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderEvent}
+            contentContainerStyle={styles.eventsList}
+          />
+        ) : (
+          <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
-// 🎨 Estilos
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+  mainContainer: {
     flex: 1,
     padding: 20,
-    marginTop: 60,
-    backgroundColor: "#f4f4f4",
+    backgroundColor: "#000",
   },
-  profilePictureContainer: {
-    alignItems: "center",
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  lottieAnimation: {
+    width: "100%",
+    height: 150,
+    alignSelf: "center",
     marginBottom: 20,
   },
-  centeredContent: {
-    alignItems: "center",
-  },
-  profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: "#ddd",
-  },
-  profileCard: {
-    backgroundColor: "#fff",
+  infoCard: {
+    backgroundColor: "#121212",
     borderRadius: 10,
     padding: 20,
     marginBottom: 20,
   },
-  infoContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginBottom: 5,
-    color: "#333",
-  },
-  infoText: {
-    fontSize: 16,
-    color: "#555",
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: 15,
-    backgroundColor: "#f9f9f9",
-    padding: 10,
-    borderRadius: 5,
   },
-  floatingButton: {
-    backgroundColor: "#007bff",
-    padding: 15,
-    borderRadius: 50,
-    position: "absolute",
-    bottom: 20,
-    right: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  floatingButtonText: {
-    color: "#fff",
+  infoLabel: {
     fontSize: 16,
     fontWeight: "bold",
+    color: "#fff",
+  },
+  infoValue: {
+    fontSize: 16,
+    color: "#ccc",
+  },
+  eventsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 10,
-    marginTop: 20,
+    color: "#fff",
+  },
+  orderContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  orderLabel: {
+    fontSize: 16,
+    color: "#fff",
+    marginRight: 10,
+  },
+  sortButton: {
+    backgroundColor: "#007bff",
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  sortButtonText: {
+    color: "#fff",
+    fontSize: 14,
+  },
+  eventsList: {
+    paddingBottom: 20,
   },
   eventCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#121212",
     padding: 15,
     borderRadius: 10,
     marginBottom: 10,
@@ -234,16 +222,16 @@ const styles = StyleSheet.create({
   eventTitle: {
     fontSize: 16,
     fontWeight: "bold",
+    color: "#fff",
     marginBottom: 5,
   },
   eventDate: {
     fontSize: 14,
-    color: "#666",
     marginBottom: 5,
   },
   eventDescription: {
     fontSize: 14,
-    color: "#444",
+    color: "#aaa",
   },
   noEventsText: {
     textAlign: "center",

@@ -1,5 +1,5 @@
 import axios from "axios";
-
+import mime from "mime";
 const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
 
 
@@ -75,7 +75,20 @@ export const createEvent = async (eventData) => {
 
     formData.append("title", eventData.title);
     formData.append("description", eventData.description);
-    formData.append("image", "https://eventosmotor.com/wp-content/uploads/2025/01/SAVI2025-AUTO-A4-3mm-HiRes-scaled.jpg");
+
+    // Validamos y preparamos el archivo de imagen
+    if (eventData.image) {
+      // Separamos la extensión para determinar el tipo de imagen
+      const uriParts = eventData.image.split('.');
+      const fileType = uriParts[uriParts.length - 1];
+
+      formData.append("image", {
+        uri: eventData.image,
+        name: `photo.${fileType}`,
+        type: `image/${fileType}`,
+      });
+    }
+
     formData.append("web", eventData.website);
     formData.append("instagram", eventData.instagram);
     formData.append("date", eventData.startDate || eventData.date); // Fecha o rango
@@ -86,7 +99,7 @@ export const createEvent = async (eventData) => {
     formData.append("verificated", false); // Valor predeterminado
     formData.append("hour", eventData.startTime);
     formData.append("endHour", eventData.endTime);
-    formData.append("price", eventData.price+"€");
+    formData.append("price", eventData.price + "€");
     formData.append("urlPrice", eventData.priceUrl);
     formData.append("user", eventData.user);
 
@@ -103,6 +116,7 @@ export const createEvent = async (eventData) => {
 };
 
 
+
 // Función para actualizar el estado de verificated
 export const updateEventoVerificado = async (id) => {
   try {
@@ -115,24 +129,67 @@ export const updateEventoVerificado = async (id) => {
 };
 
 // Función para editar el evento en la API
-export const updateEvent = async (id, eventData) => {
+
+
+export const updateEvent = async (eventId, eventData) => {
   try {
-    console.log("Ejecutando updateEvent...");
-    const response = await axios.put(`${API_URL}/evento/updateEvent/${id}`, eventData, {
-      headers: { "Content-Type": "application/json" },
-    });
+    const formData = new FormData();
+
+    // Agrega la id y otros campos de texto
+    formData.append("id", eventId);
+    formData.append("title", eventData.title);
+    formData.append("description", eventData.description);
+
+    // Manejo de la imagen:
+    // Si la imagen es una URI local, se adjunta como archivo
+    if (eventData.image) {
+      if (!eventData.image.startsWith("http")) {
+        // Usa mime para obtener el MIME type a partir de la URI
+        const mimeType = mime.getType(eventData.image);
+        // En algunos casos "jpg" se debe convertir a "jpeg"
+        const extension = mimeType.split("/")[1] === "jpg" ? "jpeg" : mimeType.split("/")[1];
+        
+        formData.append("image", {
+          uri: eventData.image,
+          name: `photo.${extension}`,
+          type: mimeType,
+        });
+      } else {
+        // Si ya es una URL, lo enviamos como cadena
+        formData.append("image", eventData.image);
+      }
+    }
+
+    // Agregar los demás campos
+    formData.append("web", eventData.web);
+    formData.append("instagram", eventData.instagram);
+    formData.append("date", eventData.date);
+    formData.append("site", eventData.site);
+    formData.append("style", eventData.style);
+    formData.append("geolocation", eventData.geolocation);
+    // Convertir booleanos a cadenas ("true" o "false")
+    formData.append("cancel", eventData.cancel ? "true" : "false");
+    formData.append("verificated", eventData.verificated ? "true" : "false");
+    formData.append("hour", eventData.hour);
+    formData.append("endHour", eventData.endHour);
+    formData.append("price", eventData.price);
+    formData.append("urlPrice", eventData.urlPrice);
+    formData.append("user", eventData.user);
+
+    // Realiza la petición PUT sin fijar manualmente el Content-Type
+    const response = await axios.put(
+      `${API_URL}/evento/updateEvent`,
+      formData
+    );
 
     console.log("Respuesta del servidor:", response.data);
-    
-    // ✅ Si la respuesta es correcta, devolvemos true
-    return true;
+    return response.data;
   } catch (error) {
     console.error("Error en la petición:", error.response?.data || error.message);
-
-    // ❌ Si hay un error, devolvemos false para manejarlo en EditEvent.js
-    return false;
+    throw error;
   }
 };
+
 
 
 
