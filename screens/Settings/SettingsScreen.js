@@ -13,6 +13,8 @@ import {
 import { FontAwesome } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../UserContext";
+import { version } from "../../API/API";
+
 
 export default function SettingsScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
@@ -112,6 +114,9 @@ export default function SettingsScreen({ navigation }) {
           )}
         />
       </View>
+      <View style={styles.versionContainer}>
+      <Text style={styles.versionText}>Version {version}</Text>
+      </View>
     </SafeAreaView>
   );
 }
@@ -147,5 +152,16 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     marginLeft: 10,
+  },
+  versionContainer: {
+    position: "absolute",
+    bottom: 90,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  versionText: {
+    color: "rgba(128, 128, 128, 0.6)",
+    fontSize: 14,
   },
 });

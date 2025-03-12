@@ -1,7 +1,19 @@
 import axios from "axios";
 import mime from "mime";
 const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
+import * as ImageManipulator from 'expo-image-manipulator';
 
+
+export const version = "0.0.0.7"
+const compressImage = async (uri) => {
+  // Se comprime y se convierte la imagen a JPEG con una calidad del 70%
+  const manipResult = await ImageManipulator.manipulateAsync(
+    uri,
+    [], // sin acciones de recorte o rotación, solo compresión
+    { compress: 0.2, format: ImageManipulator.SaveFormat.JPEG }
+  );
+  return manipResult.uri;
+};
 
 /**
  * Función para registrar un nuevo usuario
@@ -65,6 +77,22 @@ export const fetchAllEventsByUser = async (user) => {
 
 
 /**
+ * Función para obtener todos los eventos de un usuario
+ * @returns {Promise} - Lista de eventos desde el servidor
+ */
+export const deleteEvent = async (id) => {
+  try {
+    console.log(id)
+    const response = await axios.delete(`${API_URL}/evento/eliminated/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Error al borrar el evento";
+  }
+};
+
+
+
+/**
  * Función para crear un nuevo evento
  * @param {Object} eventData - Datos del evento
  * @returns {Promise} - Respuesta del servidor
@@ -78,14 +106,23 @@ export const createEvent = async (eventData) => {
 
     // Validamos y preparamos el archivo de imagen
     if (eventData.image) {
-      // Separamos la extensión para determinar el tipo de imagen
-      const uriParts = eventData.image.split('.');
-      const fileType = uriParts[uriParts.length - 1];
+      // Comprimir la imagen para que pese menos de 1MB
+      const compressedUri = await compressImage(eventData.image);
 
+      // Separamos la extensión para determinar el tipo de imagen
+      const uriParts = compressedUri.split('.');
+      let fileType = uriParts[uriParts.length - 1].toLowerCase();
+
+      // Si es heic/heif, lo forzamos a jpg (aunque al comprimir forzamos el formato a JPEG)
+      if (fileType === 'heic' || fileType === 'heif') {
+        fileType = 'jpg';
+      }
+
+      // Debido a la compresión forzamos el formato JPEG, por lo que se utiliza image/jpeg
       formData.append("image", {
-        uri: eventData.image,
+        uri: compressedUri,
         name: `photo.${fileType}`,
-        type: `image/${fileType}`,
+        type: 'image/jpeg',
       });
     }
 
@@ -102,6 +139,7 @@ export const createEvent = async (eventData) => {
     formData.append("price", eventData.price + "€");
     formData.append("urlPrice", eventData.priceUrl);
     formData.append("user", eventData.user);
+    console.log(formData);
 
     const response = await axios.post(`${API_URL}/evento/createEvent`, formData, {
       headers: {
@@ -117,6 +155,8 @@ export const createEvent = async (eventData) => {
 
 
 
+
+
 // Función para actualizar el estado de verificated
 export const updateEventoVerificado = async (id) => {
   try {
@@ -128,9 +168,8 @@ export const updateEventoVerificado = async (id) => {
   }
 };
 
+
 // Función para editar el evento en la API
-
-
 export const updateEvent = async (eventId, eventData) => {
   try {
     const formData = new FormData();
@@ -141,21 +180,31 @@ export const updateEvent = async (eventId, eventData) => {
     formData.append("description", eventData.description);
 
     // Manejo de la imagen:
-    // Si la imagen es una URI local, se adjunta como archivo
+    // Si la imagen es una URI local, se comprime y se adjunta como archivo
     if (eventData.image) {
       if (!eventData.image.startsWith("http")) {
-        // Usa mime para obtener el MIME type a partir de la URI
-        const mimeType = mime.getType(eventData.image);
-        // En algunos casos "jpg" se debe convertir a "jpeg"
-        const extension = mimeType.split("/")[1] === "jpg" ? "jpeg" : mimeType.split("/")[1];
-        
+        // Comprime la imagen para reducir su tamaño y cumplir con el límite de 1MB
+        const compressedUri = await compressImage(eventData.image);
+
+        // Determinamos la extensión a partir de la URI original
+        const uriParts = eventData.image.split('.');
+        let fileType = uriParts[uriParts.length - 1].toLowerCase();
+
+        // Si la imagen es HEIC/HEIF, forzamos la extensión a JPEG
+        if (fileType === 'heic' || fileType === 'heif') {
+          fileType = 'jpeg';
+        } else {
+          // Aunque la imagen no sea HEIC, ya se comprimió y se convirtió a JPEG
+          fileType = 'jpeg';
+        }
+
         formData.append("image", {
-          uri: eventData.image,
-          name: `photo.${extension}`,
-          type: mimeType,
+          uri: compressedUri,
+          name: `photo.${fileType}`,
+          type: 'image/jpeg',
         });
       } else {
-        // Si ya es una URL, lo enviamos como cadena
+        // Si la imagen ya es una URL, se envía como cadena
         formData.append("image", eventData.image);
       }
     }
@@ -177,10 +226,7 @@ export const updateEvent = async (eventId, eventData) => {
     formData.append("user", eventData.user);
 
     // Realiza la petición PUT sin fijar manualmente el Content-Type
-    const response = await axios.put(
-      `${API_URL}/evento/updateEvent`,
-      formData
-    );
+    const response = await axios.put(`${API_URL}/evento/updateEvent`, formData);
 
     console.log("Respuesta del servidor:", response.data);
     return response.data;
@@ -189,9 +235,6 @@ export const updateEvent = async (eventId, eventData) => {
     throw error;
   }
 };
-
-
-
 
 
 

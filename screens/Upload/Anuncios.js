@@ -91,7 +91,8 @@ export default function EventList() {
       onPress={() => handlePress(item)}
       style={styles.eventCard}
     >
-      <Image source={{ uri: item.image }} style={styles.eventImage} />
+      <Image source={{ uri: `data:image/jpeg;base64,${item.image}` }} 
+      style={styles.eventImage} />
       <Text style={styles.eventTitle}>{item.title}</Text>
       <Text style={styles.eventDetails}>{item.description}</Text>
       <Text style={styles.eventDetails}>Fecha: {item.date}</Text>

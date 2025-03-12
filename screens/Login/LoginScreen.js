@@ -14,16 +14,15 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
 import { useToast } from "react-native-toast-notifications";
-import { loginUser } from "../../API/API";
+import { loginUser, version } from "../../API/API";
 
 export default function LoginScreen({ navigation }) {
-  const { email, setEmail } = useContext(UserContext); // Usa el contexto
+  const { email, setEmail } = useContext(UserContext);
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false); // Estado del switch
+  const [rememberMe, setRememberMe] = useState(false);
   const toast = useToast();
 
   useEffect(() => {
-    // Verificar si hay usuario recordado
     const checkRememberedUser = async () => {
       const rememberedEmail = await AsyncStorage.getItem("rememberedEmail");
       const rememberedPassword = await AsyncStorage.getItem("rememberedPassword");
@@ -52,10 +51,8 @@ export default function LoginScreen({ navigation }) {
       const credentials = { email: email.trim(), password };
       const userData = await loginUser(credentials);
 
-      // Guardar datos del usuario
       await AsyncStorage.setItem("userData", JSON.stringify(userData));
 
-      // Guardar email y contraseña si se selecciona "Recordar usuario"
       if (rememberMe) {
         await AsyncStorage.setItem("rememberedEmail", email.trim());
         await AsyncStorage.setItem("rememberedPassword", password);
@@ -72,7 +69,6 @@ export default function LoginScreen({ navigation }) {
         duration: 3000,
       });
 
-      // Navegar a la pantalla principal
       navigation.navigate("Main");
     } catch (error) {
       console.error("Error en el inicio de sesión:", error);
@@ -90,7 +86,7 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="light"/>
+      <StatusBar style="light" />
       <ImageBackground
         source={{
           uri: "https://i.pinimg.com/originals/01/a8/02/01a8028bc35cf9cb7db445c2ff3466bb.jpg",
@@ -99,11 +95,11 @@ export default function LoginScreen({ navigation }) {
       >
         <View style={styles.formContainerLogin}>
           <View style={styles.bannerContainer}>
-                  <Image
-                    source={require("../../assets/l4s.png")} // Reemplaza con tu imagen
-                    style={styles.bannerImage}
-                  />
-                </View>
+            <Image
+              source={require("../../assets/l4s.png")}
+              style={styles.bannerImage}
+            />
+          </View>
           <Text style={styles.title}>Inicia Sesión</Text>
           <TextInput
             placeholder="Correo electrónico"
@@ -111,7 +107,7 @@ export default function LoginScreen({ navigation }) {
             style={styles.input}
             keyboardType="email-address"
             value={email}
-            onChangeText={setEmail} // Actualiza el correo en el contexto
+            onChangeText={setEmail}
           />
           <TextInput
             placeholder="Contraseña"
@@ -155,6 +151,9 @@ export default function LoginScreen({ navigation }) {
               </Text>
             </TouchableOpacity>
           </View>
+          <View style={styles.versionContainer}>
+            <Text style={styles.versionText}>Version {version}</Text>
+          </View>
         </View>
       </ImageBackground>
     </View>
@@ -195,7 +194,7 @@ const styles = StyleSheet.create({
   },
   modernButton: {
     backgroundColor: "#FACC02",
-    paddingVertical: 15,
+    paddingVertical: 20,
     paddingLeft: 20,
     paddingRight: 20,
     borderRadius: 25,
@@ -211,7 +210,6 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   bannerContainer: {
-  
     alignItems: "center",
     padding: 10,
   },
@@ -249,5 +247,17 @@ const styles = StyleSheet.create({
     color: "#1e90ff",
     fontSize: 16,
     textDecorationLine: "underline",
+  },
+  versionContainer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    zIndex: 999,
+  },
+  versionText: {
+    color: "rgba(128, 128, 128, 0.6)",
+    fontSize: 14,
   },
 });

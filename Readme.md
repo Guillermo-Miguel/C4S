@@ -10,3 +10,5 @@ const loadUserData = async () => {
     console.log("Datos del usuario recuperados:", parsedData);
   }
 };
+
+Color Amarillo #FFCC00

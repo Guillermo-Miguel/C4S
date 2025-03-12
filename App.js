@@ -22,6 +22,8 @@ import SuperSuForm from "./screens/Upload/SuperSuForm";
 import Anuncios from "./screens/Upload/Anuncios";
 import ProfileScreen from "./screens/Profile/Profile";
 import EditEvent from "./screens/Profile/EditEvent";
+import * as Notifications from 'expo-notifications';
+
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -90,6 +92,10 @@ export default function App() {
 
   useEffect(() => {
     const checkRememberUser = async () => {
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status !== 'granted') {
+        alert('Se requieren permisos para las notificaciones');
+      }
       const rememberUser = await AsyncStorage.getItem("rememberUser");
       if (rememberUser === "true") {
         setInitialRoute("Main");

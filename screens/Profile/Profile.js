@@ -3,15 +3,19 @@ import {
   SafeAreaView,
   View,
   Text,
+  Image,
   StyleSheet,
   ActivityIndicator,
   FlatList,
   TouchableOpacity,
+  Alert,
 } from "react-native";
+import { Swipeable } from "react-native-gesture-handler";
 import LottieView from "lottie-react-native";
 import { UserContext } from "../../screens/UserContext";
-import { fetchAllEventsByUser } from "../../API/API";
+import { fetchAllEventsByUser, deleteEvent } from "../../API/API";
 import { useNavigation } from "@react-navigation/native";
+import * as Notifications from 'expo-notifications';
 
 export default function Profile() {
   const user = useContext(UserContext);
@@ -50,6 +54,69 @@ export default function Profile() {
     setSortOrder((prevOrder) => (prevOrder === "asc" ? "desc" : "asc"));
   };
 
+  // Función para confirmar eliminación del evento
+  const confirmDelete = (item) => {
+    Alert.alert(
+      "Confirmar eliminación",
+      "¿Estás seguro de eliminar este evento?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: () => handleDeleteEvent(item.id),
+        },
+      ]
+    );
+  };
+
+  // Función para eliminar el evento (llama a la API y actualiza el estado)
+  const handleDeleteEvent = async (eventId) => {
+    try {
+      // Llama a la función deleteEvent pasándole la id del evento
+      await deleteEvent(eventId);
+      // Actualiza el estado eliminando el evento borrado
+      setEvents((prevEvents) =>
+        prevEvents.filter((event) => event.id !== eventId)
+      );
+      
+      // Envía una notificación local indicando que se eliminó el evento
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Evento Eliminado",
+          body: "El evento se ha borrado correctamente",
+        },
+        trigger: null, // Notificación inmediata
+      });
+    } catch (error) {
+      console.error("Error eliminando el evento:", error);
+      // En caso de error, también puedes notificarlo
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Error",
+          body: "No se pudo eliminar el evento",
+        },
+        trigger: null,
+      });
+    }
+  };
+  // Renderiza la acción de borrado al deslizar con la animación Lottie
+  const renderRightActions = (progress, dragX, item) => {
+    return (
+      <TouchableOpacity
+        style={styles.deleteButton}
+        onPress={() => confirmDelete(item)}
+      >
+        <LottieView
+          source={require("../../assets/animations/trash.json")}
+          autoPlay
+          loop
+          style={styles.trashAnimation}
+        />
+      </TouchableOpacity>
+    );
+  };
+
   // Ordenamos los eventos según la fecha
   const sortedEvents = [...events].sort((a, b) => {
     const dateA = new Date(a.date);
@@ -64,13 +131,31 @@ export default function Profile() {
     const dateColor = eventDate >= currentDate ? "green" : "red";
 
     return (
-      <TouchableOpacity onPress={() => handleEditEvent(item)}>
-        <View style={styles.eventCard}>
-          <Text style={styles.eventTitle}>{item.title}</Text>
-          <Text style={[styles.eventDate, { color: dateColor }]}>{item.date}</Text>
-          <Text style={styles.eventDescription}>{item.description}</Text>
-        </View>
-      </TouchableOpacity>
+      <Swipeable
+        renderRightActions={(progress, dragX) =>
+          renderRightActions(progress, dragX, item)
+        }
+      >
+        <TouchableOpacity onPress={() => handleEditEvent(item)}>
+          <View style={styles.eventCard}>
+            <View style={styles.eventContainer}>
+              {item.image && (
+                <Image
+                source={{ uri: `data:image/jpeg;base64,${item.image}` }}
+                  style={styles.eventImage}
+                />
+              )}
+              <View style={styles.eventText}>
+                <Text style={styles.eventTitle}>{item.title}</Text>
+                <Text style={[styles.eventDate, { color: dateColor }]}>
+                  {item.date}
+                </Text>
+                <Text style={styles.eventDescription}>{item.description}</Text>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Swipeable>
     );
   };
 
@@ -219,6 +304,20 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 3,
   },
+  eventContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  eventImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 5,
+    marginRight: 10,
+    resizeMode: "cover",
+  },
+  eventText: {
+    flex: 1,
+  },
   eventTitle: {
     fontSize: 16,
     fontWeight: "bold",
@@ -238,5 +337,17 @@ const styles = StyleSheet.create({
     color: "#777",
     fontSize: 16,
     marginTop: 20,
+  },
+  deleteButton: {
+    backgroundColor: "red",
+    justifyContent: "center",
+    alignItems: "center",
+    width: 80,
+    marginVertical: 10,
+    borderRadius: 10,
+  },
+  trashAnimation: {
+    width: 50,
+    height: 50,
   },
 });
