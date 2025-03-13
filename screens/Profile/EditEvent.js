@@ -311,6 +311,10 @@ export default function EditEvent({ route, navigation }) {
   const currentDate = new Date();
   const eventDate = new Date(event.date);
   
+
+  let eventStatus = "";
+  let eventColor = "";
+  
   if (event.cancel) {
     eventStatus = "Cancelado";
     eventColor = "red";

@@ -128,7 +128,19 @@ export default function Profile() {
     const eventDate = new Date(item.date);
     const currentDate = new Date();
     // Si la fecha del evento es futura o actual, se muestra en verde; de lo contrario, en rojo.
-    const dateColor = eventDate >= currentDate ? "green" : "red";
+    let dateColor = "";
+
+    if (item.cancel) {
+      dateColor = "red";
+    } else if (currentDate < eventDate) {
+      dateColor = "green";
+    } else if (currentDate.toDateString() === eventDate.toDateString()) {
+      dateColor = "#FFCC00";
+    } else {
+      dateColor = "grey";
+    }
+
+
 
     return (
       <Swipeable
