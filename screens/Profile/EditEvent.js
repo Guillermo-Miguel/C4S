@@ -311,20 +311,21 @@ export default function EditEvent({ route, navigation }) {
   const currentDate = new Date();
   const eventDate = new Date(event.date);
   
-  let eventStatus = "";
-  let eventColor = "";
-  
   if (event.cancel) {
     eventStatus = "Cancelado";
     eventColor = "red";
   } else if (currentDate < eventDate) {
     eventStatus = "Confirmado";
     eventColor = "green";
+  } else if (currentDate.toDateString() === eventDate.toDateString()) {
+    eventStatus = "En curso";
+    eventColor = "#FFCC00";
   } else {
     eventStatus = "Terminado";
     eventColor = "grey";
   }
-    
+  
+
   return (
   <SafeAreaView style={styles.safeArea}>
     <View style={styles.mainContainer}>

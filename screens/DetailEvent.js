@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import {
   View,
   ImageBackground,
@@ -20,9 +20,11 @@ import {
 import styles from "../styles";
 import ZoomableImage from "../components/ZoomableImage"; // Ajusta la ruta según dónde lo guardes
 import * as Calendar from "expo-calendar";
+import LottieView from "lottie-react-native"; // Importa LottieView
 
 
-export default function DetailScreen({ route }) {
+
+export default function DetailEvent({ route }) {
   const { item } = route.params;
 
 
@@ -52,11 +54,14 @@ export default function DetailScreen({ route }) {
   } else if (currentDate < eventDate) {
     eventStatus = "Confirmado";
     eventColor = "green";
+  } else if (currentDate.toDateString() === eventDate.toDateString()) {
+    eventStatus = "Motores en marcha";
+    eventColor = "#FFCC00";
   } else {
     eventStatus = "Terminado";
     eventColor = "grey";
   }
-
+  
   // Función para mostrar la descripción del verificado
   const showVerificationInfo = () => {
     Alert.alert(
@@ -134,7 +139,51 @@ export default function DetailScreen({ route }) {
     };
     
     
+    const blinkAnim = useRef(new Animated.Value(0)).current;
+    const scaleAnim = useRef(new Animated.Value(1)).current;
     
+    useEffect(() => {
+      if (eventStatus === "Motores en marcha") {
+        Animated.loop(
+          Animated.parallel([
+            Animated.sequence([
+              Animated.timing(blinkAnim, {
+                toValue: 1,
+                duration: 1000,
+                useNativeDriver: false, // Necesario para color
+              }),
+              Animated.timing(blinkAnim, {
+                toValue: 0,
+                duration: 1000,
+                useNativeDriver: false,
+              }),
+            ]),
+            Animated.sequence([
+              Animated.timing(scaleAnim, {
+                toValue: 1.1,
+                duration: 1000,
+                useNativeDriver: false, // Cambiado a false para evitar mezclar drivers
+              }),
+              Animated.timing(scaleAnim, {
+                toValue: 1,
+                duration: 1000,
+                useNativeDriver: false,
+              }),
+            ]),
+          ])
+        ).start();
+      }
+    }, [eventStatus]);
+    
+    
+    // Definición del estilo animado, interpolando el color
+    const animatedTextStyle = {
+      color: blinkAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: ["#FFCC00", "#FFFF99"],
+      }),
+      transform: [{ scale: scaleAnim }],
+    };
     
 
   return (
@@ -180,11 +229,31 @@ export default function DetailScreen({ route }) {
 </ImageBackground>
 
 
-      {/* Detalles del evento */}
-      <Animated.View style={[styles.card, animatedStyle]}>
-      <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor}}>
-        {eventStatus}
-      </Text>
+ {/* Detalles del evento */}
+ <Animated.View style={[styles.card, animatedStyle]}>
+        {eventStatus === "Motores en marcha" ? (
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <LottieView
+              source={require("../assets/animations/wheel.json")}
+              autoPlay
+              loop
+              style={{ width: 80, height: 80, marginRight: 10 }}
+            />
+            <Animated.Text style={[{ fontSize: 20, fontWeight: "bold" }, animatedTextStyle]}>
+              {eventStatus}
+            </Animated.Text>
+            <LottieView
+              source={require("../assets/animations/wheel.json")}
+              autoPlay
+              loop
+              style={{ width: 80, height: 80, marginLeft: 15,  transform: [{ scaleX: -1 }]  }}
+            />
+          </View>
+        ) : (
+          <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor }}>
+            {eventStatus}
+          </Text>
+        )}
       <Text style={styles.detailDescription}>{item.description}</Text>
       <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
         <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>

@@ -16,10 +16,10 @@ import RegisterScreen from "./screens/Login/Register/RegisterScreen";
 import HomeScreen from "./screens/Home/HomeScreen";
 import FavoritesScreen from "./screens/Favorites/FavoritesScreen";
 import SettingsScreen from "./screens/Settings/SettingsScreen";
-import DetailScreen from "./screens/DetailScreen";
+import DetailEvent from "./screens/DetailEvent";
 import VerifyEmailScreen from "./screens/Login/Register/VerifyEmail";
-import SuperSuForm from "./screens/Upload/SuperSuForm";
-import Anuncios from "./screens/Upload/Anuncios";
+import CreatedEvent from "./screens/Upload/CreatedEvent";
+import VerificarL4S from "./screens/Upload/VerificarL4S";
 import ProfileScreen from "./screens/Profile/Profile";
 import EditEvent from "./screens/Profile/EditEvent";
 import * as Notifications from 'expo-notifications';
@@ -75,7 +75,7 @@ function MainTabs() {
       <Tab.Screen name="Favoritos" component={FavoritesScreen} />
       <Tab.Screen
         name="Subir Evento"
-        component={SuperSuForm}
+        component={CreatedEvent}
         options={{
           tabBarButton: (props) => <CustomTabBarButton {...props} />,
         }}
@@ -129,10 +129,10 @@ export default function App() {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
             <Stack.Screen name="Main" component={MainTabs} />
-            <Stack.Screen name="Detail" component={DetailScreen} />
+            <Stack.Screen name="Detail" component={DetailEvent} />
             <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
-            <Stack.Screen name="SuperSu" component={SuperSuForm} />
-            <Stack.Screen name="Anuncios" component={Anuncios} />
+            <Stack.Screen name="SuperSu" component={CreatedEvent} />
+            <Stack.Screen name="VerificarL4S" component={VerificarL4S} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="EditEvent" component={EditEvent} />
 

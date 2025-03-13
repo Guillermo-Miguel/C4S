@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Modal, Button } from "react-native";
-import SuperSuForm from "./SuperSuForm";
+import CreatedEvent from "./CreatedEvent";
 
 export default function ParentComponent() {
   const [isFormVisible, setIsFormVisible] = useState(false);
@@ -15,7 +15,7 @@ export default function ParentComponent() {
     <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
       <Button title="Abrir Formulario" onPress={() => setIsFormVisible(true)} />
       <Modal visible={isFormVisible} animationType="slide">
-        <SuperSuForm
+        <CreatedEvent
           onSubmit={handleFormSubmit} // Se pasa la función al componente
           onClose={() => setIsFormVisible(false)} // Para cerrar el formulario
         />

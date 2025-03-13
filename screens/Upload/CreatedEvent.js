@@ -20,7 +20,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 
-export default function SuperSuForm({ onClose }) {
+export default function CreatedEvent({ onClose }) {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -203,7 +203,7 @@ export default function SuperSuForm({ onClose }) {
         <Text style={styles.Sublabel}>
           Sube a la L4S tu evento especificando a los usuarios varias
           especificaciones como imagen de cartel, descripcion, fechas e incluso
-          redes. Todos los anuncios seran verificados por nuestro equipo para
+          redes. Todos los VerificarL4S seran verificados por nuestro equipo para
           verificar la integridad de estos. No se permitira contenido explicito.
         </Text>
 

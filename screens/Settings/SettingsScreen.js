@@ -85,9 +85,9 @@ export default function SettingsScreen({ navigation }) {
   if (role === "ROLE_MODERADOR") {
     settingsOptions.push({
       key: "4",
-      title: "Administrar Anuncios",
+      title: "Administrar VerificarL4S",
       icon: "bullhorn",
-      action: () => navigation.navigate("Anuncios"),
+      action: () => navigation.navigate("VerificarL4S"),
     });
   }
 
@@ -128,16 +128,16 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 20,
+    padding: 5,
     backgroundColor: "#000",
   },
   bannerContainer: {
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 30,
   },
   bannerImage: {
-    width: 200,
-    height: 100,
+    width: 280,
+    height: 50,
     resizeMode: "contain",
   },
   optionContainer: {
