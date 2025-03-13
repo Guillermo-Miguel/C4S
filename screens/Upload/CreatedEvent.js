@@ -17,6 +17,8 @@ import { Calendar } from "react-native-calendars";
 import { FontAwesome } from "@expo/vector-icons";
 import { createEvent } from "../../API/API"; // Importa la función de la API
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import RequiredLogin from "../../components/RequiredLogin"; // Ajusta la ruta según la ubicación del archivo
+
 
 
 
@@ -188,6 +190,15 @@ export default function CreatedEvent({ onClose }) {
     }
   };
 
+
+
+
+
+    // Si el usuario es "invitado", se muestra únicamente el mensaje
+    if (formData.user === "invitado") {
+      return <RequiredLogin />;
+    }
+
   return (
     <SafeAreaView style={styles.safeContainer}>
       {/* Banner de la aplicación */}
@@ -203,7 +214,7 @@ export default function CreatedEvent({ onClose }) {
         <Text style={styles.Sublabel}>
           Sube a la L4S tu evento especificando a los usuarios varias
           especificaciones como imagen de cartel, descripcion, fechas e incluso
-          redes. Todos los VerificarL4S seran verificados por nuestro equipo para
+          redes. Todos los anuncios seran verificados por nuestro equipo para
           verificar la integridad de estos. No se permitira contenido explicito.
         </Text>
 

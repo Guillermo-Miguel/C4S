@@ -84,6 +84,37 @@ export default function LoginScreen({ navigation }) {
     }
   };
 
+  // Función para iniciar sesión como invitado, limpiando AsyncStorage y almacenando solo la info de invitado
+  const handleGuestLogin = () => {
+    Alert.alert(
+      "Continuar sin perfil",
+      "En este modo no podrás añadir a favoritos, subir ni modificar eventos, ya que será una versión reducida.",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Continuar",
+          onPress: async () => {
+            try {
+              // Limpiar todo lo almacenado en AsyncStorage
+              await AsyncStorage.clear();
+            } catch (error) {
+              console.error("Error al limpiar AsyncStorage:", error);
+            }
+            // Establecer el usuario como "invitado"
+            setEmail("invitado");
+            // Guardar en AsyncStorage solo la información de usuario invitado
+            const guestData = { email: "invitado" };
+            await AsyncStorage.setItem("userData", JSON.stringify(guestData));
+            navigation.navigate("Main");
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
@@ -131,10 +162,10 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
           <View style={styles.additionalButtonsContainer}>
             <TouchableOpacity
-              style={styles.additionalButton}
+              style={styles.modernRegisterButton}
               onPress={() => navigation.navigate("Register")}
             >
-              <Text style={styles.additionalButtonText}>Registrarse</Text>
+              <Text style={styles.modernRegisterButtonText}>Unirme al club</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.additionalButton}
@@ -149,6 +180,12 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.additionalButtonText}>
                 ¿Olvidaste tu contraseña?
               </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.additionalButton}
+              onPress={handleGuestLogin}
+            >
+              <Text style={styles.additionalButtonText}>Visita el club</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.versionContainer}>
@@ -195,8 +232,7 @@ const styles = StyleSheet.create({
   modernButton: {
     backgroundColor: "#FACC02",
     paddingVertical: 20,
-    paddingLeft: 20,
-    paddingRight: 20,
+    paddingHorizontal: 20,
     borderRadius: 25,
     width: "100%",
     alignItems: "center",
@@ -208,15 +244,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
     elevation: 8,
-  },
-  bannerContainer: {
-    alignItems: "center",
-    padding: 10,
-  },
-  bannerImage: {
-    width: 250,
-    height: 60,
-    resizeMode: "contain",
   },
   modernButtonText: {
     color: "black",
@@ -247,6 +274,31 @@ const styles = StyleSheet.create({
     color: "#1e90ff",
     fontSize: 16,
     textDecorationLine: "underline",
+  },
+  modernRegisterButton: {
+    backgroundColor: "#1e90ff",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    width: "100%",
+    alignItems: "center",
+    marginVertical: 10,
+    elevation: 4,
+  },
+  modernRegisterButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+  },
+  bannerContainer: {
+    alignItems: "center",
+    padding: 10,
+  },
+  bannerImage: {
+    width: 250,
+    height: 60,
+    resizeMode: "contain",
   },
   versionContainer: {
     position: "absolute",

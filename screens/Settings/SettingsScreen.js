@@ -85,7 +85,7 @@ export default function SettingsScreen({ navigation }) {
   if (role === "ROLE_MODERADOR") {
     settingsOptions.push({
       key: "4",
-      title: "Administrar VerificarL4S",
+      title: "Verificador de eventos (Super Usuario)",
       icon: "bullhorn",
       action: () => navigation.navigate("VerificarL4S"),
     });

@@ -952,7 +952,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   saveButtonText: {
-    color: "#fff",
+    color: "black",
     fontSize: 18,
     fontWeight: "bold",
   },
