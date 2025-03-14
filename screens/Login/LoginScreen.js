@@ -119,9 +119,7 @@ export default function LoginScreen({ navigation }) {
     <View style={styles.container}>
       <StatusBar style="light" />
       <ImageBackground
-        source={{
-          uri: "https://i.pinimg.com/originals/01/a8/02/01a8028bc35cf9cb7db445c2ff3466bb.jpg",
-        }}
+        source={require("../../assets/carWallpa.jpg")}
         style={styles.backgroundImage}
       >
         <View style={styles.formContainerLogin}>
