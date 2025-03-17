@@ -343,6 +343,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   filterBadgeText: {
+    
     color: "#fff",
     fontSize: 12,
     fontWeight: "bold",
