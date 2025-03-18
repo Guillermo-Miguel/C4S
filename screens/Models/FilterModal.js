@@ -1,3 +1,4 @@
+import React from "react";
 import {
   View,
   Text,
@@ -11,6 +12,7 @@ import { Calendar } from "react-native-calendars";
 import { FontAwesome } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
+import MultiSlider from "@ptomasroos/react-native-multi-slider";
 
 export default function FilterModal({ visible, onClose, filters, setFilters }) {
   const regions = [
@@ -22,8 +24,21 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
     "Valencia",
   ];
 
-  const stylesOptions = ["Todos", "Show", "Race", "Draft"];
+  const stylesOptions = ["Todos", "Show", "Race", "Drift"];
   const verificated = ["Todos", "Verificado", "No Verificado"];
+
+  // Función para limpiar filtros
+  const clearFilters = () => {
+    setFilters({
+      selectedDates: {},
+      selectedRegion: "Todas",
+      selectedStyle: "Todos",
+      selectedVerification: "Todos",
+      freeOnly: false,
+      minPrice: 0,
+      maxPrice: 100,
+    });
+  };
 
   const handleDayPress = (day) => {
     if (Object.keys(filters.selectedDates).length === 0) {
@@ -73,7 +88,13 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
       <View style={styles.modalOverlay}>
         <BlurView intensity={80} tint="default" style={StyleSheet.absoluteFill} />
         <SafeAreaView style={styles.modalContainer}>
-          <Text style={styles.modalTitle}>Filtrar Eventos</Text>
+          {/* Header con título y botón para limpiar filtros */}
+          <View style={styles.headerContainer}>
+            <Text style={styles.modalTitle}>Filtrar Eventos</Text>
+            <TouchableOpacity onPress={clearFilters}>
+              <Text style={styles.clearFiltersText}>Limpiar Filtros</Text>
+            </TouchableOpacity>
+          </View>
 
           <ScrollView contentContainerStyle={styles.modalContent}>
             {/* Calendario */}
@@ -206,6 +227,58 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                 contentContainerStyle={styles.flatListContainer}
               />
             </View>
+
+            <View style={styles.separator} />
+
+            {/* Filtro de Precio */}
+            <View style={styles.filterSection}>
+              <Text style={styles.filterLabel}>
+                <FontAwesome name="money" size={18} /> Precio
+              </Text>
+              <View style={styles.checkboxContainer}>
+                <TouchableOpacity
+                  style={[
+                    styles.checkbox,
+                    filters.freeOnly && styles.checkboxSelected,
+                  ]}
+                  onPress={() =>
+                    setFilters({ ...filters, freeOnly: !filters.freeOnly })
+                  }
+                >
+                  {filters.freeOnly && (
+                    <FontAwesome name="check" size={16} color="#333" />
+                  )}
+                </TouchableOpacity>
+                <Text style={styles.checkboxLabel}>Gratis</Text>
+              </View>
+              <Text style={{ color: "#fff", marginBottom: 10 }}>
+                Rango de Precio
+              </Text>
+              <MultiSlider
+                values={[
+                  filters.minPrice !== undefined ? filters.minPrice : 0,
+                  filters.maxPrice !== undefined ? filters.maxPrice : 100,
+                ]}
+                sliderLength={280}
+                onValuesChange={(values) =>
+                  setFilters({
+                    ...filters,
+                    minPrice: values[0],
+                    maxPrice: values[1],
+                  })
+                }
+                min={0}
+                max={100}
+                step={1}
+                selectedStyle={{ backgroundColor: "#FFCC00" }}
+                unselectedStyle={{ backgroundColor: "#e0e0e0" }}
+                containerStyle={{ alignSelf: "center" }}
+              />
+              <View style={styles.priceRangeLabels}>
+                <Text style={styles.priceLabel}>${filters.minPrice || 0}</Text>
+                <Text style={styles.priceLabel}>${filters.maxPrice || 100}</Text>
+              </View>
+            </View>
           </ScrollView>
 
           <TouchableOpacity
@@ -226,15 +299,24 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    paddingTop: 20, // Espacio adicional respecto a la barra de notificaciones
+    paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: 10,
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
   },
   modalTitle: {
     fontSize: 24,
     fontWeight: "bold",
-    marginBottom: 20,
     color: "#fff",
+  },
+  clearFiltersText: {
+    color: "#FFCC00",
+    fontSize: 16,
   },
   modalContent: {
     paddingBottom: 20,
@@ -270,6 +352,9 @@ const styles = StyleSheet.create({
   filterOptionTextSelected: {
     color: "#333",
   },
+  flatListContainer: {
+    paddingLeft: 10,
+  },
   applyButton: {
     backgroundColor: "#FFCC00",
     paddingVertical: 15,
@@ -281,5 +366,33 @@ const styles = StyleSheet.create({
     color: "#333",
     fontSize: 18,
     fontWeight: "600",
+  },
+  checkboxContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 1,
+    borderColor: "#FFCC00",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxSelected: {
+    backgroundColor: "#FFCC00",
+  },
+  checkboxLabel: {
+    marginLeft: 10,
+    color: "#fff",
+  },
+  priceRangeLabels: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 5,
+  },
+  priceLabel: {
+    color: "#fff",
   },
 });

@@ -1,127 +1,73 @@
-import React, { useState, useEffect } from "react";
-import { 
-  SafeAreaView, 
-  View, 
-  Text, 
-  TouchableOpacity, 
-  StyleSheet, 
-  Dimensions 
-} from "react-native";
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withRepeat, 
-  withTiming 
-} from "react-native-reanimated";
-import { LinearGradient } from "expo-linear-gradient";
+import React from "react";
+import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { BlurView } from "expo-blur";
+import LottieView from "lottie-react-native";
+import { useNavigation } from "@react-navigation/native";
 
-const SkeletonLoader = () => {
-  const { width } = Dimensions.get("window");
-  const shimmerOpacity = useSharedValue(0.3);
-  const gradientPosition = useSharedValue(-width);
+const RequiredLogin = () => {
+  const navigation = useNavigation();
 
-  useEffect(() => {
-    shimmerOpacity.value = withRepeat(
-      withTiming(1, { duration: 1000 }),
-      -1,
-      true
-    );
-    gradientPosition.value = withRepeat(
-      withTiming(width, { duration: 1500 }),
-      -1,
-      false
-    );
-  }, []);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: shimmerOpacity.value,
-  }));
-
-  return (
-    <View style={styles.skeletonContainer}>
-      <Animated.View style={[styles.skeletonBox, animatedStyle]} />
-      <Animated.View style={[styles.skeletonBox, animatedStyle]} />
-      <Animated.View style={[styles.skeletonBox, animatedStyle]} />
-      <Animated.View style={[styles.skeletonButton, animatedStyle]} />
-    </View>
-  );
-};
-
-const RequiredLoginContent = ({ navigation }) => {
   const handleGoHome = () => {
-    if (navigation) {
-      navigation.navigate("Home"); // Asegúrate de ajustar la ruta según tu navegación
-    }
+    navigation.replace("Login"); // Reemplaza la pantalla actual por "Login"
+  };
+
+  const handleGoRegister = () => {
+    navigation.replace("Register"); // Reemplaza la pantalla actual por "Register"
   };
 
   return (
-    <View style={styles.contentContainer}>
-      <Text style={styles.messageText}>
-        No puedes usar esta función a no ser que inicies sesión.
-      </Text>
-      <TouchableOpacity style={styles.button} onPress={handleGoHome}>
-        <Text style={styles.buttonText}>Volver al inicio</Text>
-      </TouchableOpacity>
-    </View>
+    <BlurView intensity={80} tint="dark" style={styles.blurContainer}>
+      <View style={styles.overlayContent}>
+        <LottieView
+          source={require("../assets/animations/RequiredLogin.json")}
+          autoPlay={true}
+          loop={true}
+          style={styles.lottieAnimation}
+        />
+        <Text style={styles.overlayMessage}>
+          Para acceder a esta función, inicia sesión con tu cuenta
+        </Text>
+        <TouchableOpacity style={styles.overlayButton} onPress={handleGoHome}>
+          <Text style={styles.overlayButtonText}>Iniciar Sesión</Text>
+        </TouchableOpacity>
+        <Text style={styles.overlayMessage}>
+          O regístrate creando un perfil.
+        </Text>
+        <TouchableOpacity style={styles.overlayButton} onPress={handleGoRegister}>
+          <Text style={styles.overlayButtonText}>Regístrate</Text>
+        </TouchableOpacity>
+      </View>
+    </BlurView>
   );
 };
 
-const RequiredLoginWithLoader = ({ navigation }) => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 5000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <SafeAreaView style={styles.safeContainer}>
-      {isLoading ? <SkeletonLoader /> : <RequiredLoginContent navigation={navigation} />}
-    </SafeAreaView>
-  );
-};
-
-export default RequiredLoginWithLoader;
+export default RequiredLogin;
 
 const styles = StyleSheet.create({
-  safeContainer: {
+  blurContainer: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  overlayContent: {
     flex: 1,
-    backgroundColor: "#1c1c1e",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
   },
-  skeletonContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+  lottieAnimation: {
+    width: 200,
+    height: 200,
+    marginBottom: 20,
   },
-  skeletonBox: {
-    width: 300,
-    height: 50,
-    backgroundColor: "#ccc",
-    borderRadius: 10,
-    marginVertical: 10,
-  },
-  skeletonButton: {
-    width: 250,
-    height: 50,
-    backgroundColor: "#ccc",
-    borderRadius: 25,
-    marginVertical: 20,
-  },
-  contentContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  messageText: {
-    color: "#ff453a",
-    fontSize: 20,
+  overlayMessage: {
+    color: "#ffffff",
+    fontSize: 18,
     fontWeight: "600",
     textAlign: "center",
     marginBottom: 30,
+    marginTop: 30
   },
-  button: {
-    backgroundColor: "#007aff",
+  overlayButton: {
+    backgroundColor: "#FFCC00",
     paddingVertical: 15,
     paddingHorizontal: 40,
     borderRadius: 30,
@@ -131,8 +77,8 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 5,
   },
-  buttonText: {
-    color: "#fff",
+  overlayButtonText: {
+    color: "#000",
     fontSize: 18,
     fontWeight: "600",
     textAlign: "center",

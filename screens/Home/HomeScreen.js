@@ -29,6 +29,9 @@ export default function HomeScreen({ navigation }) {
     selectedRegion: "Todas",
     selectedStyle: "Todos",
     selectedVerification: "Todos",
+    freeOnly: false,    // Nuevo: para indicar solo eventos gratuitos
+    minPrice: 0,        // Nuevo: límite inferior del rango
+    maxPrice: 100,      // Nuevo: límite superior del rango
   });
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,6 +61,9 @@ export default function HomeScreen({ navigation }) {
               selectedRegion: "Todas",
               selectedStyle: "Todos",
               selectedVerification: "Todos",
+              freeOnly: false,
+              minPrice: 0,
+              maxPrice: 100,
             });
             await handleRefresh();
           },
@@ -72,6 +78,9 @@ export default function HomeScreen({ navigation }) {
     if (filters.selectedRegion !== "Todas") count++;
     if (filters.selectedStyle !== "Todos") count++;
     if (filters.selectedVerification !== "Todos") count++;
+    // Se considera el filtro de precio como activo si se ha marcado "Gratis"
+    // o si se ha modificado el valor mínimo o máximo respecto a los valores por defecto.
+    if (filters.freeOnly || filters.minPrice !== 0 || filters.maxPrice !== 100) count++;
     return count;
   };
 
@@ -113,8 +122,11 @@ export default function HomeScreen({ navigation }) {
     await AsyncStorage.setItem("favorites", JSON.stringify(updatedFavorites));
   };
 
+  // Función para aplicar filtros (incluyendo el de precio)
   const applyFilters = (events, filters) => {
     let filtered = [...events];
+
+    // Filtro por rango de fechas
     if (Object.keys(filters.selectedDates).length > 0) {
       const dates = Object.keys(filters.selectedDates);
       const startDate = new Date(dates[0]);
@@ -124,19 +136,46 @@ export default function HomeScreen({ navigation }) {
         return eventDate >= startDate && eventDate <= endDate;
       });
     }
+    // Filtro por región
     if (filters.selectedRegion !== "Todas") {
       filtered = filtered.filter((item) => item.site === filters.selectedRegion);
     }
+    // Filtro por estilo
     if (filters.selectedStyle !== "Todos") {
       filtered = filtered.filter((item) => item.style === filters.selectedStyle);
     }
+    // Filtro por verificación
     if (filters.selectedVerification !== "Todos") {
       const isVerified = filters.selectedVerification === "Verificado";
       filtered = filtered.filter((item) => item.verificated === isVerified);
     }
+
+    // Filtro de precio:
+    if (filters.freeOnly) {
+      // Si se marcó "Gratis", se muestran solo los eventos gratuitos.
+      filtered = filtered.filter(
+        (item) => item.price.toLowerCase() === "gratis"
+      );
+    } else if (
+      filters.minPrice !== undefined &&
+      filters.maxPrice !== undefined
+    ) {
+      // Se filtran los eventos de pago (y los gratuitos, que se tratan como 0)
+      filtered = filtered.filter((item) => {
+        if (item.price.toLowerCase() === "gratis") {
+          // Consideramos los eventos gratuitos como 0
+          return 0 >= filters.minPrice && 0 <= filters.maxPrice;
+        }
+        // Remover el símbolo de moneda (por ejemplo "€") y convertir a número
+        const priceNum = parseFloat(item.price.replace("€", ""));
+        return priceNum >= filters.minPrice && priceNum <= filters.maxPrice;
+      });
+    }
+
     return filtered;
   };
 
+  // Función para ordenar datos (ajustada para tratar "Gratis" como 0)
   const sortData = (criteria) => {
     const sorted = [...filteredData];
     if (criteria === "dateAsc") {
@@ -145,14 +184,26 @@ export default function HomeScreen({ navigation }) {
       sorted.sort((a, b) => new Date(b.date) - new Date(a.date));
     } else if (criteria === "priceAsc") {
       sorted.sort((a, b) => {
-        const priceA = a.price === "free" ? 0 : parseFloat(a.price.replace("€", ""));
-        const priceB = b.price === "free" ? 0 : parseFloat(b.price.replace("€", ""));
+        const priceA =
+          a.price.toLowerCase() === "gratis"
+            ? 0
+            : parseFloat(a.price.replace("€", ""));
+        const priceB =
+          b.price.toLowerCase() === "gratis"
+            ? 0
+            : parseFloat(b.price.replace("€", ""));
         return priceA - priceB;
       });
     } else if (criteria === "priceDesc") {
       sorted.sort((a, b) => {
-        const priceA = a.price === "free" ? 0 : parseFloat(a.price.replace("€", ""));
-        const priceB = b.price === "free" ? 0 : parseFloat(b.price.replace("€", ""));
+        const priceA =
+          a.price.toLowerCase() === "gratis"
+            ? 0
+            : parseFloat(a.price.replace("€", ""));
+        const priceB =
+          b.price.toLowerCase() === "gratis"
+            ? 0
+            : parseFloat(b.price.replace("€", ""));
         return priceB - priceA;
       });
     }
@@ -161,60 +212,67 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-        {/* AppBar con banner */}
-        <View style={styles.bannerContainer}>
-          <Image
-            source={require("../../assets/l4s.png")}
-            style={styles.bannerImage}
+      {/* AppBar con banner */}
+      <View style={styles.bannerContainer}>
+        <Image
+          source={require("../../assets/l4s.png")}
+          style={styles.bannerImage}
+        />
+      </View>
+
+      {/* Barra de búsqueda siempre visible */}
+      <View style={styles.searchBarContainer}>
+        <View style={styles.searchInputContainer}>
+          <FontAwesome
+            name="search"
+            size={16}
+            color="#888"
+            style={styles.searchIcon}
+          />
+          <TextInput
+            style={styles.searchBarInput}
+            placeholder="Buscar eventos"
+            placeholderTextColor="#888"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
         </View>
+      </View>
 
-        {/* Barra de búsqueda siempre visible */}
-        <View style={styles.searchBarContainer}>
-          <View style={styles.searchInputContainer}>
-            <FontAwesome
-              name="search"
-              size={16}
-              color="#888"
-              style={styles.searchIcon}
-            />
-            <TextInput
-              style={styles.searchBarInput}
-              placeholder="Buscar eventos"
-              placeholderTextColor="#888"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-          </View>
-        </View>
+      {/* Botones de filtros y relevancia */}
+      <View style={styles.optionsContainer}>
+        <TouchableOpacity
+          style={styles.optionButton}
+          onPress={() => setIsFilterVisible(true)}
+        >
+          <MaterialIcons name="tune" size={20} color="#fff" />
+          <Text style={styles.optionText}>Filtros</Text>
+          {countActiveFilters(filters) > 0 && (
+            <View style={styles.filterBadge}>
+              <Text style={styles.filterBadgeText}>
+                {countActiveFilters(filters)}
+              </Text>
+            </View>
+          )}
+        </TouchableOpacity>
+        <View style={styles.separator} />
+        <TouchableOpacity
+          style={styles.optionButton}
+          onPress={() => setIsOrderVisible(true)}
+        >
+          <MaterialIcons name="sort" size={20} color="#fff" />
+          <Text style={styles.optionText}>Relevancia</Text>
+        </TouchableOpacity>
+      </View>
 
-        {/* Botones de filtros y relevancia */}
-        <View style={styles.optionsContainer}>
-          <TouchableOpacity
-            style={styles.optionButton}
-            onPress={() => setIsFilterVisible(true)}
-          >
-            <MaterialIcons name="tune" size={20} color="#fff" />
-            <Text style={styles.optionText}>Filtros</Text>
-            {countActiveFilters(filters) > 0 && (
-              <View style={styles.filterBadge}>
-                <Text style={styles.filterBadgeText}>
-                  {countActiveFilters(filters)}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-          <View style={styles.separator} />
-          <TouchableOpacity
-            style={styles.optionButton}
-            onPress={() => setIsOrderVisible(true)}
-          >
-            <MaterialIcons name="sort" size={20} color="#fff" />
-            <Text style={styles.optionText}>Relevancia</Text>
-          </TouchableOpacity>
-        </View>
-                <View style={styles.screenContainer}>
+      {/* Contador de resultados */}
+      <View style={styles.resultsCounterContainer}>
+        <Text style={styles.resultsCounterText}>
+          {filteredData.length} Resultados
+        </Text>
+      </View>
 
+      <View style={styles.screenContainer}>
         {/* Lista de eventos o animación de "no resultados" */}
         {filteredData.length === 0 ? (
           <View style={styles.emptyContainer}>
@@ -277,13 +335,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#000",
   },
   bannerContainer: {
-   
     alignItems: "center",
     marginVertical: 20,
   },
   bannerImage: {
     width: "100%",
-    height: 50,
+    height: 40,
     resizeMode: "contain",
   },
   searchBarContainer: {
@@ -343,7 +400,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   filterBadgeText: {
-    
     color: "#fff",
     fontSize: 12,
     fontWeight: "bold",
@@ -352,6 +408,15 @@ const styles = StyleSheet.create({
     width: 1,
     height: "60%",
     backgroundColor: "#444",
+  },
+  resultsCounterContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+  resultsCounterText: {
+    fontSize: 16,
+    color: "#fff",
   },
   emptyContainer: {
     flex: 1,

@@ -12,7 +12,7 @@ export default function FavoritesScreen({ navigation }) {
   const [favorites, setFavorites] = useState([]);
 
   useEffect(() => {
-    if (!email) return;
+    if (!email || email === "invitado") return;
     const fetchFavorites = async () => {
       try {
         const response = await axios.get(`${API_URL}/evento/getFavEvents/${email}`);

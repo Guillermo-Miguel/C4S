@@ -4,7 +4,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 
 
 export const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
-export const version = "0.0.0.8"
+export const version = "0.0.0.9"
 const compressImage = async (uri) => {
   // Se comprime y se convierte la imagen a JPEG con una calidad del 70%
   const manipResult = await ImageManipulator.manipulateAsync(

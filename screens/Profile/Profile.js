@@ -16,6 +16,14 @@ import { UserContext } from "../../screens/UserContext";
 import { fetchAllEventsByUser, deleteEvent } from "../../API/API";
 import { useNavigation } from "@react-navigation/native";
 import * as Notifications from 'expo-notifications';
+import { BlurView } from "expo-blur";
+import RequiredLogin from "../../components/RequiredLogin";
+
+const handleGoHome = () => {
+  if (navigation) {
+    navigation.navigate("Login"); // Ajusta la ruta según tu navegación
+  }
+};
 
 export default function Profile() {
   const user = useContext(UserContext);
@@ -225,6 +233,12 @@ export default function Profile() {
           <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
         )}
       </View>
+            {/* Bloqueador para usuarios invitados */}
+            {user.email === "invitado" && (
+        <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFill}>
+          <RequiredLogin onGoHome={handleGoHome} />
+        </BlurView>
+      )}
     </SafeAreaView>
   );
 }

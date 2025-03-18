@@ -1,18 +1,19 @@
 import React, { useEffect, useState, useContext } from "react";
-import { View, TouchableOpacity, Text, ImageBackground, Alert } from "react-native";
+import { View, TouchableOpacity, Text, ImageBackground, Alert, Modal } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { FontAwesome5 } from "@expo/vector-icons";
 import styles from "../../styles";
 import { UserContext } from "../../screens/UserContext";
 import { API_URL } from "../../API/API";
+import RequiredLogin from "../../components/RequiredLogin"; // Ajusta la ruta según tu proyecto
 
 export default function EventListItem({ item, navigation }) {
   const { email } = useContext(UserContext); // Obtenemos el email desde el contexto
-
   const [isFavorite, setIsFavorite] = useState(false);
+  const [showRequiredLogin, setShowRequiredLogin] = useState(false);
 
   useEffect(() => {
-    if (!email) return; // Evita la petición si no hay email
+    if (!email || email === "invitado") return; // Evita la petición si no hay email o es invitado
     fetch(`${API_URL}/evento/getFavByEmail/${email}`)
       .then((response) => response.json())
       .then((data) => {
@@ -29,6 +30,10 @@ export default function EventListItem({ item, navigation }) {
 
   const toggleFavorite = () => {
     if (!email) return Alert.alert("Email no definido");
+    if (email === "invitado") {
+      setShowRequiredLogin(true);
+      return;
+    }
     if (!isFavorite) {
       // Si no es favorito, se añade el evento a favoritos
       fetch(`${API_URL}/evento/addFav/${email}/${item.id}`, {
@@ -98,6 +103,16 @@ export default function EventListItem({ item, navigation }) {
       <TouchableOpacity onPress={toggleFavorite} style={styles.heartContainer}>
         <FontAwesome name={isFavorite ? "heart" : "heart-o"} size={24} color="red" />
       </TouchableOpacity>
+
+      {/* Modal que muestra la pantalla RequiredLogin para usuarios invitados */}
+      <Modal
+        visible={showRequiredLogin}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowRequiredLogin(false)}
+      >
+        <RequiredLogin />
+      </Modal>
     </View>
   );
 }
