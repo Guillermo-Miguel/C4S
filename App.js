@@ -23,10 +23,37 @@ import VerificarL4S from "./screens/Upload/VerificarL4S";
 import ProfileScreen from "./screens/Profile/Profile";
 import EditEvent from "./screens/Profile/EditEvent";
 import * as Notifications from 'expo-notifications';
-
+import { API_URL } from "./API/API";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
+
+// Configuración de deep linking
+const linking = {
+  prefixes: ["C4S://", "http://192.168.31.1:9191"],
+  config: {
+    screens: {
+      Login: "login",
+      Register: "register",
+      Main: {
+        screens: {
+          Inicio: "home",
+          Favoritos: "favorites",
+          "Subir Evento": "upload-event",
+          Perfil: "profile",
+          Ajustes: "settings",
+        },
+      },
+      Detail: "evento/getEvent/:id",
+      VerifyEmail: "verify-email",
+      SuperSu: "created-event",
+      VerificarL4S: "verify-l4s",
+      Profile: "profile",
+      EditEvent: "edit-event",
+    },
+  },
+};
+
 
 function CustomTabBarButton({ onPress }) {
   return (
@@ -86,7 +113,6 @@ function MainTabs() {
   );
 }
 
-
 export default function App() {
   const [initialRoute, setInitialRoute] = useState(null); // Estado para manejar la ruta inicial
 
@@ -118,7 +144,7 @@ export default function App() {
   return (
     <UserProvider>
       <ToastProvider placement="top" duration={3000} animationType="slide-in">
-        <NavigationContainer>
+        <NavigationContainer linking={linking}>
           <Stack.Navigator
             initialRouteName={initialRoute} // Establece la ruta inicial según `rememberUser`
             screenOptions={{
@@ -135,7 +161,6 @@ export default function App() {
             <Stack.Screen name="VerificarL4S" component={VerificarL4S} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="EditEvent" component={EditEvent} />
-
           </Stack.Navigator>
         </NavigationContainer>
       </ToastProvider>

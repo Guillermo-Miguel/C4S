@@ -180,14 +180,22 @@ export default function DetailEvent({ route }) {
   // Función para compartir el evento
   const handleShare = async () => {
     try {
-      const shareMessage = `¡Mira este evento!\n\nTítulo: ${item.title}\nFecha: ${item.date}\nLugar: ${item.site}\n\nMás detalles en: ${API_URL}/evento/getEvent/${item.id}`;
-      await Share.share({
-        message: shareMessage,
-      });
+      const shareMessage = `¡Mira este evento!\n\nTítulo: ${item.title}\nFecha: ${item.date}\nLugar: ${item.site}\n\nMás detalles en: http://192.168.31.11:3000/event/${item.id}`;
+      // Intentar abrir WhatsApp directamente si está instalado
+      const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
+      const canOpen = await Linking.canOpenURL(whatsappUrl);
+      if (canOpen) {
+        await Linking.openURL(whatsappUrl);
+      } else {
+        // Fallback: muestra el menú nativo de compartir
+        await Share.share({ message: shareMessage });
+      }
     } catch (error) {
       Alert.alert("Error", error.message);
     }
   };
+  
+
 
   return (
     <ScrollView
@@ -356,13 +364,19 @@ export default function DetailEvent({ route }) {
       </View>
 
       {/* Sección para compartir el evento */}
+      {/* Sección para compartir el evento */}
       <View style={styles.sectionContainer}>
         <Text style={styles.sectionTitle}>Compartir</Text>
         <TouchableOpacity
           onPress={handleShare}
           style={[styles.actionButton, { backgroundColor: "#1DA1F2" }]}
         >
-          <FontAwesome5 name="share-alt" size={18} color="white" style={{ marginRight: 10 }} />
+          <FontAwesome5
+            name="share-alt"
+            size={18}
+            color="white"
+            style={{ marginRight: 10 }}
+          />
           <Text style={styles.actionButtonText}>Compartir Evento</Text>
         </TouchableOpacity>
       </View>
