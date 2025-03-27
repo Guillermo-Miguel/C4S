@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { View, TouchableOpacity, StyleSheet, Platform, ActivityIndicator } from "react-native";
+import {
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  ActivityIndicator,
+  Modal,
+  Text
+} from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
@@ -23,6 +31,7 @@ import VerificarL4S from "./screens/Upload/VerificarL4S";
 import ProfileScreen from "./screens/Profile/Profile";
 import EditEvent from "./screens/Profile/EditEvent";
 import * as Notifications from 'expo-notifications';
+import TutorialModal from "./components/TutorialModal";
 import { API_URL } from "./API/API";
 
 const Tab = createBottomTabNavigator();
@@ -53,7 +62,6 @@ const linking = {
     },
   },
 };
-
 
 function CustomTabBarButton({ onPress }) {
   return (
@@ -113,15 +121,51 @@ function MainTabs() {
   );
 }
 
+
+
+const tutorialStyles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  title: {
+    fontSize: 24,
+    marginBottom: 20,
+    fontWeight: "bold",
+  },
+  instructions: {
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 30,
+  },
+  button: {
+    backgroundColor: "#1e90ff",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+});
+
 export default function App() {
-  const [initialRoute, setInitialRoute] = useState(null); // Estado para manejar la ruta inicial
+  const [initialRoute, setInitialRoute] = useState(null); // Ruta inicial según 'rememberUser'
+  const [showTutorial, setShowTutorial] = useState(false);
 
   useEffect(() => {
-    const checkRememberUser = async () => {
+    const checkPermissionsAndUser = async () => {
+      // Solicitar permisos de notificaciones
       const { status } = await Notifications.requestPermissionsAsync();
-      if (status !== 'granted') {
-        alert('Se requieren permisos para las notificaciones');
+      if (status !== "granted") {
+        alert("Se requieren permisos para las notificaciones");
       }
+      // Verificar si se debe recordar al usuario
       const rememberUser = await AsyncStorage.getItem("rememberUser");
       if (rememberUser === "true") {
         setInitialRoute("Main");
@@ -129,11 +173,26 @@ export default function App() {
         setInitialRoute("Login");
       }
     };
-    checkRememberUser();
+    checkPermissionsAndUser();
   }, []);
 
+  useEffect(() => {
+    const checkTutorial = async () => {
+      const hasSeenTutorial = await AsyncStorage.getItem("hasSeenTutorial");
+      if (!hasSeenTutorial) {
+        setShowTutorial(true);
+      }
+    };
+    checkTutorial();
+  }, []);
+
+  const completeTutorial = async () => {
+    await AsyncStorage.setItem("hasSeenTutorial", "true");
+    setShowTutorial(false);
+  };
+
   if (initialRoute === null) {
-    // Mostrar un indicador de carga mientras verificamos la bandera
+    // Mostrar un indicador de carga mientras se verifica la ruta inicial
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="orange" />
@@ -146,7 +205,7 @@ export default function App() {
       <ToastProvider placement="top" duration={3000} animationType="slide-in">
         <NavigationContainer linking={linking}>
           <Stack.Navigator
-            initialRouteName={initialRoute} // Establece la ruta inicial según `rememberUser`
+            initialRouteName={initialRoute} // Ruta inicial según 'rememberUser'
             screenOptions={{
               headerShown: false,
               ...TransitionPresets.SlideFromRightIOS,
@@ -161,8 +220,11 @@ export default function App() {
             <Stack.Screen name="VerificarL4S" component={VerificarL4S} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="EditEvent" component={EditEvent} />
+            <Stack.Screen name="Tutorial" component={TutorialModal}/>
           </Stack.Navigator>
         </NavigationContainer>
+        {/* Mostrar el tutorial si es la primera vez que se abre la app */}
+        <TutorialModal visible={showTutorial} onClose={completeTutorial} />
       </ToastProvider>
     </UserProvider>
   );

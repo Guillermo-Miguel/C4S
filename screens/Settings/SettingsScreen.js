@@ -80,6 +80,12 @@ export default function SettingsScreen({ navigation }) {
       icon: "sign-out",
       action: handleLogout,
     },
+    {
+    key: "5",
+    title: "Tutorial",
+    icon: "bullhorn",
+    action: () => navigation.navigate("Tutorial"),
+  }
   ];
 
   if (role === "ROLE_MODERADOR") {

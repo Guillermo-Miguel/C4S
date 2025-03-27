@@ -37,6 +37,10 @@ export default StyleSheet.create({
     marginBottom: 20,
     fontWeight: "bold",
   },
+  videoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0)"
+  },
   input: {
     width: "100%",
     height: 50,
@@ -414,7 +418,7 @@ export default StyleSheet.create({
   },
   detailImage: {
     width: "100%",
-    height: 250,
+    height: 300,
   },
   overlayContainer: {
     flex: 1,
@@ -462,6 +466,11 @@ export default StyleSheet.create({
   },
   sectionContainer: {
     width: "90%",
+    marginVertical: 20,
+  },
+
+  chatSectionContainer: {
+    width: "100%",
     marginVertical: 20,
   },
   sectionTitle: {

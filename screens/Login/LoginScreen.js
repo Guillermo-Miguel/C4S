@@ -15,6 +15,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
 import { useToast } from "react-native-toast-notifications";
 import { loginUser, version } from "../../API/API";
+import { Video } from "expo-av";
+
 
 export default function LoginScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
@@ -118,17 +120,25 @@ export default function LoginScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <ImageBackground
-        source={require("../../assets/carWallpa.jpg")}
-        style={styles.backgroundImage}
-      >
-        <View style={styles.formContainerLogin}>
+      <Video
+        source={require("../../assets/videos/videoBackground.mp4")} // Asegúrate de tener el video en esta ruta
+        style={styles.backgroundVideo}
+        rate={1.0}
+        volume={0.0}
+        isMuted
+        resizeMode="cover"
+        shouldPlay
+        isLooping
+      />
+      {/* Overlay para oscurecer el video y mejorar la legibilidad */}
+      <View style={styles.overlay} />
           <View style={styles.bannerContainer}>
             <Image
               source={require("../../assets/l4s.png")}
               style={styles.bannerImage}
             />
           </View>
+      <View style={styles.formContainerLogin}>
           <Text style={styles.title}>Inicia Sesión</Text>
           <TextInput
             placeholder="Correo electrónico"
@@ -190,7 +200,6 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.versionText}>Version {version}</Text>
           </View>
         </View>
-      </ImageBackground>
     </View>
   );
 }
@@ -199,21 +208,29 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
+    justifyContent: "center",  // Centra verticalmente
+    alignItems: "center",      // Centra horizontalmente
   },
-  backgroundImage: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+  backgroundVideo: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
   },
   formContainerLogin: {
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
-    padding: 20,
+    backgroundColor: "rgba(0, 0, 0, 0)",
+   
     borderRadius: 10,
-    width: "80%",
+    width: "85%",
     alignItems: "center",
   },
   title: {
-    fontSize: 24,
+    fontSize: 30,
     color: "#fff",
     marginBottom: 20,
     fontWeight: "bold",
@@ -221,8 +238,8 @@ const styles = StyleSheet.create({
   input: {
     width: "100%",
     height: 50,
-    backgroundColor: "#222",
-    borderRadius: 5,
+    backgroundColor: "rgba(0, 0, 0, 0.62)",
+    borderRadius: 15,
     paddingHorizontal: 15,
     color: "#fff",
     marginBottom: 15,
@@ -231,7 +248,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FACC02",
     paddingVertical: 20,
     paddingHorizontal: 20,
-    borderRadius: 25,
+    borderRadius: 15,
     width: "100%",
     alignItems: "center",
     shadowColor: "#000",
@@ -274,10 +291,10 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   modernRegisterButton: {
-    backgroundColor: "#1e90ff",
+    backgroundColor: "#ff5c5c",
     paddingVertical: 12,
     paddingHorizontal: 20,
-    borderRadius: 25,
+    borderRadius: 15,
     width: "100%",
     alignItems: "center",
     marginVertical: 10,
@@ -294,7 +311,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   bannerImage: {
-    width: 250,
+    width: 350,
     height: 60,
     resizeMode: "contain",
   },

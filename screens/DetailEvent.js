@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useContext } from "react";
 import {
   View,
   ImageBackground,
@@ -8,7 +8,10 @@ import {
   ScrollView,
   Animated,
   Alert,
-  Share
+  Share,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet
 } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import MapView, { Marker } from "react-native-maps";
@@ -21,10 +24,15 @@ import styles from "../styles";
 import ZoomableImage from "../components/ZoomableImage";
 import * as Calendar from "expo-calendar";
 import LottieView from "lottie-react-native";
-import { API_URL } from "../API/API";
+import ChatsSection from "../components/ChatsSection";
+import { UserContext } from "../screens/UserContext";
+import BackgroundWrapper from "../components/Background"; // Asegúrate de la ruta
+
 
 export default function DetailEvent({ route }) {
   const { item } = route.params;
+  const user = useContext(UserContext);
+  const email = user?.email;
 
   // Animación de entrada para los elementos
   const translateY = useSharedValue(100);
@@ -122,7 +130,7 @@ export default function DetailEvent({ route }) {
         endDate: endDateObj,
         location: item.site,
         notes: item.description + "\n\nEvento creado con Live4Speed",
-        timeZone: "GMT", // Ajusta según tu región
+        timeZone: "GMT",
       });
 
       Alert.alert("Éxito", "El evento se agregó al calendario.");
@@ -181,205 +189,208 @@ export default function DetailEvent({ route }) {
   const handleShare = async () => {
     try {
       const shareMessage = `¡Mira este evento!\n\nTítulo: ${item.title}\nFecha: ${item.date}\nLugar: ${item.site}\n\nMás detalles en: http://192.168.31.11:3000/event/${item.id}`;
-      // Intentar abrir WhatsApp directamente si está instalado
       const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
       const canOpen = await Linking.canOpenURL(whatsappUrl);
       if (canOpen) {
         await Linking.openURL(whatsappUrl);
       } else {
-        // Fallback: muestra el menú nativo de compartir
         await Share.share({ message: shareMessage });
       }
     } catch (error) {
       Alert.alert("Error", error.message);
     }
   };
-  
-
 
   return (
-    <ScrollView
-      style={styles.screenContainer}
-      contentContainerStyle={styles.scrollContentContainer}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Imagen principal con overlay */}
-      <ImageBackground
-        source={{ uri: `data:image/jpeg;base64,${item.image}` }}
-        style={styles.detailImage}
-        imageStyle={{ opacity: 0.7 }}
-      >
-        <View style={styles.overlayContainer}>
-          <Text style={styles.overlayTitle}>{item.title}</Text>
-          {item.verificated ? (
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
-              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
-              <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
-                Verificado por L4S
+    <BackgroundWrapper>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <ScrollView
+            style={[styles.screenContainer, { backgroundColor: "transparent" }]}
+            contentContainerStyle={styles.scrollContentContainer}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Imagen principal con overlay */}
+            <ImageBackground
+              source={{ uri: `data:image/jpeg;base64,${item.image}` }}
+              style={styles.detailImage}
+             
+            >
+              <View style={styles.overlayContainer}>
+                <Text style={styles.overlayTitle}>{item.title}</Text>
+                {item.verificated ? (
+                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                    <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+                    <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
+                      Verificado por L4S
+                    </Text>
+                    <TouchableOpacity onPress={showVerificationInfo} style={{ marginLeft: 10 }}>
+                      <FontAwesome5 name="info-circle" size={18} color="#1DA1F2" />
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                    <FontAwesome5 name="times-circle" size={18} color="lightgray" style={{ marginRight: 5 }} />
+                    <Text style={{ fontSize: 14, fontWeight: "bold", color: "lightgray" }}>
+                      Este evento no está verificado
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </ImageBackground>
+
+            {/* Detalles del evento */}
+            <Animated.View style={[styles.card, animatedStyle]}>
+              {eventStatus === "Motores en marcha" ? (
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <LottieView
+                    source={require("../assets/animations/wheel.json")}
+                    autoPlay
+                    loop
+                    style={{ width: 80, height: 80, marginRight: 10 }}
+                  />
+                  <Animated.Text style={[{ fontSize: 20, fontWeight: "bold" }, animatedTextStyle]}>
+                    {eventStatus}
+                  </Animated.Text>
+                  <LottieView
+                    source={require("../assets/animations/wheel.json")}
+                    autoPlay
+                    loop
+                    style={{ width: 80, height: 80, marginLeft: 15, transform: [{ scaleX: -1 }] }}
+                  />
+                </View>
+              ) : (
+                <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor }}>
+                  {eventStatus}
+                </Text>
+              )}
+              <Text style={styles.detailDescription}>{item.description}</Text>
+              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
+
+              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 15 }} />
+                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>
+                {item.date}
               </Text>
-              <TouchableOpacity onPress={showVerificationInfo} style={{ marginLeft: 10 }}>
-                <FontAwesome5 name="info-circle" size={18} color="#1DA1F2" />
+              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
+              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+
+                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Lugar: </Text>
+                {item.site}
+              </Text>
+              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
+              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+
+                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Estilo: </Text>
+                {item.style}
+              </Text>
+            </Animated.View>
+
+            {/* Resto del contenido: Cartel, Entradas, Ubicación, Calendario, Redes Sociales, Compartir y Chat */}
+            {/* ... */}
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionTitle}>Cartel</Text>
+              <View style={styles.sectionBox}>
+                <ZoomableImage
+                  source={{ uri: `data:image/jpeg;base64,${item.image}` }}
+                  style={styles.sectionImage}
+                />
+              </View>
+            </View>
+
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionTitle}>Entradas</Text>
+              <View style={styles.sectionBoxticket}>
+                {item.price.toLowerCase() === "free" ? (
+                  <View>
+                    <Text style={styles.detailDescriptionticket}>
+                      La entrada es gratuita, sujeta a cambios según el organizador del evento.
+                    </Text>
+                  </View>
+                ) : (
+                  <View>
+                    <Text style={styles.detailDescriptionticket}>
+                      Precio: <Text style={{ fontWeight: "bold", color: "#FFD700" }}>{item.price}</Text>, sujeto a cambios según el organizador del evento.
+                    </Text>
+                  </View>
+                )}
+                <TouchableOpacity
+                  onPress={() => Linking.openURL(item.urlPrice)}
+                  style={[styles.actionButton, { backgroundColor: "#4CAF50", marginTop: 10 }]}
+                >
+                  <FontAwesome5 name="external-link-alt" size={18} color="white" style={{ marginRight: 10 }} />
+                  {item.price.toLowerCase() === "free" ? (
+                    <Text style={styles.actionButtonText}>Ver Más</Text>
+                  ) : (
+                    <Text style={styles.actionButtonText}>Compra tus entradas</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.sectionTitle}>Ubicación</Text>
+              <View style={styles.sectionBox}>
+                <MapView
+                  style={styles.map}
+                  initialRegion={{
+                    latitude,
+                    longitude,
+                    latitudeDelta: 0.05,
+                    longitudeDelta: 0.05,
+                  }}
+                >
+                  <Marker
+                    coordinate={{ latitude, longitude }}
+                    title={item.title}
+                    description={item.description}
+                  />
+                </MapView>
+              </View>
+              <TouchableOpacity onPress={openMaps} style={styles.actionButton}>
+                <FontAwesome5 name="map-marker-alt" size={18} color="white" style={{ marginRight: 10 }} />
+                <Text style={styles.actionButtonText}>Ir al evento</Text>
               </TouchableOpacity>
             </View>
-          ) : (
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
-              <FontAwesome5 name="times-circle" size={18} color="lightgray" style={{ marginRight: 5 }} />
-              <Text style={{ fontSize: 14, fontWeight: "bold", color: "lightgray" }}>
-                Este evento no está verificado
-              </Text>
+
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionTitle}>Calendario</Text>
+              <TouchableOpacity
+                onPress={addToCalendar}
+                style={[styles.actionButton, { backgroundColor: "#FF6347" }]}
+              >
+                <FontAwesome5 name="calendar-plus" size={18} color="white" style={{ marginRight: 10 }} />
+                <Text style={styles.actionButtonText}>Añadir al Calendario</Text>
+              </TouchableOpacity>
             </View>
-          )}
-        </View>
-      </ImageBackground>
 
-      {/* Detalles del evento */}
-      <Animated.View style={[styles.card, animatedStyle]}>
-        {eventStatus === "Motores en marcha" ? (
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <LottieView
-              source={require("../assets/animations/wheel.json")}
-              autoPlay
-              loop
-              style={{ width: 80, height: 80, marginRight: 10 }}
-            />
-            <Animated.Text style={[{ fontSize: 20, fontWeight: "bold" }, animatedTextStyle]}>
-              {eventStatus}
-            </Animated.Text>
-            <LottieView
-              source={require("../assets/animations/wheel.json")}
-              autoPlay
-              loop
-              style={{ width: 80, height: 80, marginLeft: 15, transform: [{ scaleX: -1 }] }}
-            />
-          </View>
-        ) : (
-          <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor }}>
-            {eventStatus}
-          </Text>
-        )}
-        <Text style={styles.detailDescription}>{item.description}</Text>
-        <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
-          <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>
-          {item.date}
-        </Text>
-        <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
-          <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Lugar: </Text>
-          {item.site}
-        </Text>
-        <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
-          <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Estilo: </Text>
-          {item.style}
-        </Text>
-      </Animated.View>
-
-      <View style={styles.sectionContainer}>
-        {/* Cartel */}
-        <Text style={styles.sectionTitle}>Cartel</Text>
-        <View style={styles.sectionBox}>
-          <ZoomableImage
-            source={{ uri: `data:image/jpeg;base64,${item.image}` }}
-            style={styles.sectionImage}
-          />
-        </View>
-      </View>
-
-      <View style={styles.sectionContainer}>
-        {/* Entradas */}
-        <Text style={styles.sectionTitle}>Entradas</Text>
-        <View style={styles.sectionBoxticket}>
-          {item.price.toLowerCase() === "free" ? (
-            <View>
-              <Text style={styles.detailDescriptionticket}>
-                La entrada es gratuita, sujeta a cambios según el organizador del evento.
-              </Text>
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionTitle}>Redes Sociales</Text>
+              <View style={styles.sectionBox}>
+                <TouchableOpacity onPress={() => Linking.openURL(item.web)} style={styles.socialButton}>
+                  <FontAwesome5 name="globe" size={40} color="#FFD700" />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => Linking.openURL(item.instagram)} style={styles.socialButton}>
+                  <FontAwesome5 name="instagram" size={40} color="#E1306C" />
+                </TouchableOpacity>
+              </View>
             </View>
-          ) : (
-            <View>
-              <Text style={styles.detailDescriptionticket}>
-                Precio: <Text style={{ fontWeight: "bold", color: "#FFD700" }}>{item.price}</Text>, sujeto a cambios según el organizador del evento.
-              </Text>
+
+            <View style={styles.sectionContainer}>
+              <Text style={styles.sectionTitle}>Compartir</Text>
+              <TouchableOpacity
+                onPress={handleShare}
+                style={[styles.actionButton, { backgroundColor: "#1DA1F2" }]}
+              >
+                <FontAwesome5 name="share-alt" size={18} color="white" style={{ marginRight: 10 }} />
+                <Text style={styles.actionButtonText}>Compartir Evento</Text>
+              </TouchableOpacity>
             </View>
-          )}
-          <TouchableOpacity
-            onPress={() => Linking.openURL(item.urlPrice)}
-            style={[styles.actionButton, { backgroundColor: "#4CAF50", marginTop: 10 }]}
-          >
-            <FontAwesome5 name="external-link-alt" size={18} color="white" style={{ marginRight: 10 }} />
-            {item.price.toLowerCase() === "free" ? (
-              <Text style={styles.actionButtonText}>Ver Más</Text>
-            ) : (
-              <Text style={styles.actionButtonText}>Compra tus entradas</Text>
-            )}
-          </TouchableOpacity>
-        </View>
 
-        {/* Ubicación */}
-        <Text style={styles.sectionTitle}>Ubicación</Text>
-        <View style={styles.sectionBox}>
-          <MapView
-            style={styles.map}
-            initialRegion={{
-              latitude,
-              longitude,
-              latitudeDelta: 0.05,
-              longitudeDelta: 0.05,
-            }}
-          >
-            <Marker
-              coordinate={{ latitude, longitude }}
-              title={item.title}
-              description={item.description}
-            />
-          </MapView>
-        </View>
-        <TouchableOpacity onPress={openMaps} style={styles.actionButton}>
-          <FontAwesome5 name="map-marker-alt" size={18} color="white" style={{ marginRight: 10 }} />
-          <Text style={styles.actionButtonText}>Ir al evento</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.sectionContainer}>
-        {/* Botón de añadir al calendario */}
-        <Text style={styles.sectionTitle}>Calendario</Text>
-        <TouchableOpacity
-          onPress={addToCalendar}
-          style={[styles.actionButton, { backgroundColor: "#FF6347" }]}
-        >
-          <FontAwesome5 name="calendar-plus" size={18} color="white" style={{ marginRight: 10 }} />
-          <Text style={styles.actionButtonText}>Añadir al Calendario</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.sectionContainer}>
-        {/* Redes Sociales */}
-        <Text style={styles.sectionTitle}>Redes Sociales</Text>
-        <View style={styles.sectionBox}>
-          <TouchableOpacity onPress={() => Linking.openURL(item.web)} style={styles.socialButton}>
-            <FontAwesome5 name="globe" size={40} color="#FFD700" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => Linking.openURL(item.instagram)} style={styles.socialButton}>
-            <FontAwesome5 name="instagram" size={40} color="#E1306C" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Sección para compartir el evento */}
-      {/* Sección para compartir el evento */}
-      <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Compartir</Text>
-        <TouchableOpacity
-          onPress={handleShare}
-          style={[styles.actionButton, { backgroundColor: "#1DA1F2" }]}
-        >
-          <FontAwesome5
-            name="share-alt"
-            size={18}
-            color="white"
-            style={{ marginRight: 10 }}
-          />
-          <Text style={styles.actionButtonText}>Compartir Evento</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+            <View style={styles.chatSectionContainer}>
+              <ChatsSection chats={item.chats} eventId={item.id} userName={email} />
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+        </BackgroundWrapper>
   );
 }
