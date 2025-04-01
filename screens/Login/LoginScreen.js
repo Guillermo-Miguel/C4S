@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Alert,
   Image,
+  Animated,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
@@ -17,12 +18,15 @@ import { useToast } from "react-native-toast-notifications";
 import { loginUser, version } from "../../API/API";
 import { Video } from "expo-av";
 
-
 export default function LoginScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const toast = useToast();
+
+  // Animación para el botón "Unirme al club"
+  const animatedButton = useRef(new Animated.Value(0)).current;
+  const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
   useEffect(() => {
     const checkRememberedUser = async () => {
@@ -37,7 +41,28 @@ export default function LoginScreen({ navigation }) {
       }
     };
     checkRememberedUser();
+
+    // Animación que alterna entre dos colores
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(animatedButton, {
+          toValue: 1,
+          duration: 1000,
+          useNativeDriver: false,
+        }),
+        Animated.timing(animatedButton, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: false,
+        }),
+      ])
+    ).start();
   }, []);
+
+  const registerButtonColor = animatedButton.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#7600b5', '#a600ff'],
+  });
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -86,28 +111,22 @@ export default function LoginScreen({ navigation }) {
     }
   };
 
-  // Función para iniciar sesión como invitado, limpiando AsyncStorage y almacenando solo la info de invitado
+  // Función para iniciar sesión como invitado
   const handleGuestLogin = () => {
     Alert.alert(
       "Continuar sin perfil",
       "En este modo no podrás añadir a favoritos, subir ni modificar eventos, ya que será una versión reducida.",
       [
-        {
-          text: "Cancelar",
-          style: "cancel",
-        },
+        { text: "Cancelar", style: "cancel" },
         {
           text: "Continuar",
           onPress: async () => {
             try {
-              // Limpiar todo lo almacenado en AsyncStorage
               await AsyncStorage.clear();
             } catch (error) {
               console.error("Error al limpiar AsyncStorage:", error);
             }
-            // Establecer el usuario como "invitado"
             setEmail("invitado");
-            // Guardar en AsyncStorage solo la información de usuario invitado
             const guestData = { email: "invitado" };
             await AsyncStorage.setItem("userData", JSON.stringify(guestData));
             navigation.navigate("Main");
@@ -121,7 +140,7 @@ export default function LoginScreen({ navigation }) {
     <View style={styles.container}>
       <StatusBar style="light" />
       <Video
-        source={require("../../assets/videos/videoBackground.mp4")} // Asegúrate de tener el video en esta ruta
+        source={require("../../assets/videos/videoBackground.mp4")}
         style={styles.backgroundVideo}
         rate={1.0}
         volume={0.0}
@@ -130,15 +149,20 @@ export default function LoginScreen({ navigation }) {
         shouldPlay
         isLooping
       />
-      {/* Overlay para oscurecer el video y mejorar la legibilidad */}
+      {/* Overlay para oscurecer el video */}
       <View style={styles.overlay} />
-          <View style={styles.bannerContainer}>
-            <Image
-              source={require("../../assets/l4s.png")}
-              style={styles.bannerImage}
-            />
-          </View>
-      <View style={styles.formContainerLogin}>
+
+      {/* Banner (imagen) en la parte superior, fuera del recuadro del formulario */}
+      <View style={styles.bannerContainer}>
+        <Image
+          source={require("../../assets/l4s.png")}
+          style={styles.bannerImage}
+        />
+      </View>
+
+      {/* Caja (formulario) centrada */}
+      <View style={styles.formWrapper}>
+        <View style={styles.formContainerLogin}>
           <Text style={styles.title}>Inicia Sesión</Text>
           <TextInput
             placeholder="Correo electrónico"
@@ -169,12 +193,12 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.modernButtonText}>Iniciar Sesión</Text>
           </TouchableOpacity>
           <View style={styles.additionalButtonsContainer}>
-            <TouchableOpacity
-              style={styles.modernRegisterButton}
+            <AnimatedTouchableOpacity
+              style={[styles.modernRegisterButton, { backgroundColor: registerButtonColor }]}
               onPress={() => navigation.navigate("Register")}
             >
               <Text style={styles.modernRegisterButtonText}>Unirme al club</Text>
-            </TouchableOpacity>
+            </AnimatedTouchableOpacity>
             <TouchableOpacity
               style={styles.additionalButton}
               onPress={() =>
@@ -196,10 +220,12 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.additionalButtonText}>Visita el club</Text>
             </TouchableOpacity>
           </View>
+          {/* La versión se muestra justo debajo de los botones adicionales */}
           <View style={styles.versionContainer}>
             <Text style={styles.versionText}>Version {version}</Text>
           </View>
         </View>
+      </View>
     </View>
   );
 }
@@ -208,8 +234,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
-    justifyContent: "center",  // Centra verticalmente
-    alignItems: "center",      // Centra horizontalmente
   },
   backgroundVideo: {
     position: "absolute",
@@ -222,18 +246,34 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0, 0, 0, 0.4)",
   },
+  bannerContainer: {
+    alignItems: "center",
+    padding: 10,
+    marginTop: 80,
+  },
+  bannerImage: {
+    width: 350,
+    height: 60,
+    resizeMode: "contain",
+  },
+  formWrapper: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%",
+  },
   formContainerLogin: {
-    backgroundColor: "rgba(0, 0, 0, 0)",
-   
+    backgroundColor: "rgba(0, 0, 0, 0.0)",
     borderRadius: 10,
     width: "85%",
-    alignItems: "center",
+    paddingBottom: 20,
   },
   title: {
     fontSize: 30,
     color: "#fff",
     marginBottom: 20,
     fontWeight: "bold",
+    textAlign: "center",
   },
   input: {
     width: "100%",
@@ -252,10 +292,7 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
     elevation: 8,
@@ -291,7 +328,6 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   modernRegisterButton: {
-    backgroundColor: "#ff5c5c",
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 15,
@@ -306,22 +342,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textTransform: "uppercase",
   },
-  bannerContainer: {
-    alignItems: "center",
-    padding: 10,
-  },
-  bannerImage: {
-    width: 350,
-    height: 60,
-    resizeMode: "contain",
-  },
   versionContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
+    marginTop: 20,
     alignItems: "center",
-    zIndex: 999,
   },
   versionText: {
     color: "rgba(128, 128, 128, 0.6)",

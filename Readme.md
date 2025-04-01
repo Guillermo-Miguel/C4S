@@ -12,3 +12,5 @@ const loadUserData = async () => {
 };
 
 Color Amarillo #FFCC00
+Color Morado  #a600ff
+Sombra Morado #7600b5

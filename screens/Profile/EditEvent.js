@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useContext } from "react";
 import {
   SafeAreaView,
   View,
@@ -23,9 +23,17 @@ import { updateEvent } from "../../API/API";
 import { provinces } from "../listObjets/provinces"; // Provinces externalizadas
 import { styleOptions } from "../listObjets/styles"; // Provinces externalizadas
 import { priceOptions } from "../listObjets/prices"; // Provinces externalizadas
+import { UserContext } from "../UserContext";
+import ChatsEdit from "../../components/ChatsEdit";
+import styles from "../../styles";
+
 
 export default function EditEvent({ route, navigation }) {
+  
+
   const { event } = route.params;
+  const user = useContext(UserContext);
+  const email = user?.email;
   // Se carga el estado inicial, incluyendo el valor booleano para "cancel"
   const [eventData, setEventData] = useState({ ...event, cancel: event.cancel || false });
   const [loading, setLoading] = useState(false);
@@ -331,23 +339,23 @@ export default function EditEvent({ route, navigation }) {
   
 
   return (
-  <SafeAreaView style={styles.safeArea}>
-    <View style={styles.mainContainer}>
+  <SafeAreaView style={style.safeArea}>
+    <View style={style.mainContainer}>
       {/* App Bar */}
-      <View style={styles.appBar}>
+      <View style={style.appBar}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back" size={24} color="#FFCC00" />
         </TouchableOpacity>
-        <Text style={styles.appBarTitle}>Editar Evento</Text>
+        <Text style={style.appBarTitle}>Editar Evento</Text>
         {/* Espacio para balancear */}
         <View style={{ width: 24 }} />
       </View>
 
       <ScrollView
-        style={styles.container}
+        style={style.container}
         contentContainerStyle={{ paddingBottom: 80 }}
       >
-        <View style={styles.overlayContainer}>
+        <View style={style.overlayContainer}>
           
           <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor}}>
             {eventStatus}
@@ -376,7 +384,7 @@ export default function EditEvent({ route, navigation }) {
         </View>
 
         {/* Vista previa de imagen */}
-        <TouchableOpacity style={styles.imageContainer} onPress={pickImage}>
+        <TouchableOpacity style={style.imageContainer} onPress={pickImage}>
   {eventData.image ? (
     <Image
       source={{
@@ -385,12 +393,12 @@ export default function EditEvent({ route, navigation }) {
             ? eventData.image
             : `data:image/jpeg;base64,${eventData.image}`,
       }}
-      style={styles.imagePreview}
+      style={style.imagePreview}
     />
   ) : (
-    <View style={styles.imagePlaceholder}>
+    <View style={style.imagePlaceholder}>
       <Icon name="image-outline" size={50} color="#ccc" />
-      <Text style={styles.imagePlaceholderText}>Selecciona una imagen</Text>
+      <Text style={style.imagePlaceholderText}>Selecciona una imagen</Text>
     </View>
   )}
 </TouchableOpacity>
@@ -398,19 +406,19 @@ export default function EditEvent({ route, navigation }) {
 
         {/* Campo de Título */}
         <TouchableOpacity
-          style={styles.fieldContainer}
+          style={style.fieldContainer}
           onPress={() => openModal(fieldList[0])}
         >
-          <View style={styles.fieldIcon}>
+          <View style={style.fieldIcon}>
             <Icon name={icons["title"]} size={24} color="#fff" />
           </View>
-          <View style={styles.fieldInfo}>
-            <Text style={styles.fieldLabel}>Título</Text>
-            <Text style={styles.fieldValue}>
+          <View style={style.fieldInfo}>
+            <Text style={style.fieldLabel}>Título</Text>
+            <Text style={style.fieldValue}>
               {eventData["title"] ? eventData["title"] : "Vacío"}
             </Text>
           </View>
-          <View style={styles.fieldArrow}>
+          <View style={style.fieldArrow}>
             <Icon name="chevron-forward-outline" size={24} color="#fff" />
           </View>
         </TouchableOpacity>
@@ -419,7 +427,7 @@ export default function EditEvent({ route, navigation }) {
         {fieldList.slice(1).map((field, index) => (
           <View key={index}>
             <TouchableOpacity
-              style={styles.fieldContainer}
+              style={style.fieldContainer}
               onPress={() => {
                 if (field.key === "date") {
                   showDatePicker();
@@ -440,43 +448,49 @@ export default function EditEvent({ route, navigation }) {
                 }
               }}
             >
-              <View style={styles.fieldIcon}>
+              <View style={style.fieldIcon}>
                 <Icon name={icons[field.key]} size={24} color="#fff" />
               </View>
-              <View style={styles.fieldInfo}>
-                <Text style={styles.fieldLabel}>{field.label}</Text>
-                <Text style={styles.fieldValue}>
+              <View style={style.fieldInfo}>
+                <Text style={style.fieldLabel}>{field.label}</Text>
+                <Text style={style.fieldValue}>
                   {eventData[field.key] ? eventData[field.key] : "Vacío"}
                 </Text>
               </View>
-              <View style={styles.fieldArrow}>
+              <View style={style.fieldArrow}>
                 <Icon name="chevron-forward-outline" size={24} color="#fff" />
               </View>
             </TouchableOpacity>
             {field.key === "endHour" && timeError !== "" && (
-              <Text style={styles.errorText}>{timeError}</Text>
+              <Text style={style.errorText}>{timeError}</Text>
             )}
           </View>
         ))}
+                  {/* Sección de Chats */}
+                  <View style={styles.chatEditSectionContainer} >
+            <ChatsEdit chats={event.chats} eventId={event.id} userName={email} />
+          </View>
+
     
         {/* Botón de Cancelar Evento (solo se muestra si el evento no está cancelado) */}
         {!eventData.cancel && (
-          <TouchableOpacity onPress={showCancelConfirmation} style={styles.cancelEventButton}>
-            <Text style={styles.cancelEventText}>Cancelar Evento</Text>
+          <TouchableOpacity onPress={showCancelConfirmation} style={style.cancelEventButton}>
+            <Text style={style.cancelEventText}>Cancelar Evento</Text>
           </TouchableOpacity>
         )}
       </ScrollView>
 
       {/* Botón fijo de Guardar Cambios */}
       <TouchableOpacity
-        style={[styles.fixedSaveButton, loading && styles.disabledButton]}
+        style={[style.fixedSaveButton, loading && style.disabledButton]}
         onPress={handleSave}
         disabled={loading}
       >
-        <Text style={styles.saveButtonText}>
+        <Text style={style.saveButtonText}>
           {loading ? "Guardando..." : "Guardar Cambios"}
         </Text>
       </TouchableOpacity>
+      
 
       {/* Modal para editar campos de texto */}
       <Modal
@@ -485,32 +499,32 @@ export default function EditEvent({ route, navigation }) {
         transparent
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
+        <View style={style.modalContainer}>
+          <View style={style.modalContent}>
             {currentField && (
               <>
-                <Text style={styles.modalTitle}>
+                <Text style={style.modalTitle}>
                   Editar {currentField.label}
                 </Text>
                 <TextInput
-                  style={styles.modalInput}
+                  style={style.modalInput}
                   multiline={currentField.key === "description"}
                   value={tempValue}
                   onChangeText={setTempValue}
                   autoFocus
                 />
-                <View style={styles.modalButtons}>
+                <View style={style.modalButtons}>
                   <TouchableOpacity
-                    style={styles.modalButton}
+                    style={style.modalButton}
                     onPress={() => setModalVisible(false)}
                   >
-                    <Text style={styles.modalButtonText}>Cancelar</Text>
+                    <Text style={style.modalButtonText}>Cancelar</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={styles.modalButton}
+                    style={style.modalButton}
                     onPress={saveModalValue}
                   >
-                    <Text style={styles.modalButtonText}>Guardar</Text>
+                    <Text style={style.modalButtonText}>Guardar</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -583,29 +597,29 @@ export default function EditEvent({ route, navigation }) {
         animationType="slide"
         onRequestClose={hideProvincePicker}
       >
-        <View style={styles.pickerModalContainer}>
-          <View style={styles.pickerModalContent}>
+        <View style={style.pickerModalContainer}>
+          <View style={style.pickerModalContent}>
             <Picker
               selectedValue={selectedProvince}
               onValueChange={(itemValue) => setSelectedProvince(itemValue)}
-              style={styles.picker}
+              style={style.picker}
             >
               {provinces.map((prov, idx) => (
                 <Picker.Item key={idx} label={prov} value={prov} />
               ))}
             </Picker>
-            <View style={styles.pickerModalButtons}>
+            <View style={style.pickerModalButtons}>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={hideProvincePicker}
               >
-                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+                <Text style={style.pickerModalButtonText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={confirmProvince}
               >
-                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+                <Text style={style.pickerModalButtonText}>Confirmar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -619,29 +633,29 @@ export default function EditEvent({ route, navigation }) {
         animationType="slide"
         onRequestClose={hideStylePicker}
       >
-        <View style={styles.pickerModalContainer}>
-          <View style={styles.pickerModalContent}>
+        <View style={style.pickerModalContainer}>
+          <View style={style.pickerModalContent}>
             <Picker
               selectedValue={selectedStyle}
               onValueChange={(itemValue) => setSelectedStyle(itemValue)}
-              style={styles.picker}
+              style={style.picker}
             >
               {styleOptions.map((opt, idx) => (
                 <Picker.Item key={idx} label={opt} value={opt} />
               ))}
             </Picker>
-            <View style={styles.pickerModalButtons}>
+            <View style={style.pickerModalButtons}>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={hideStylePicker}
               >
-                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+                <Text style={style.pickerModalButtonText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={confirmStyle}
               >
-                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+                <Text style={style.pickerModalButtonText}>Confirmar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -655,14 +669,14 @@ export default function EditEvent({ route, navigation }) {
         animationType="slide"
         onRequestClose={hidePricePicker}
       >
-        <View style={styles.pickerModalContainer}>
-          <View style={styles.pickerModalContent}>
-            <Text style={[styles.modalTitle, { marginBottom: 10 }]}>
+        <View style={style.pickerModalContainer}>
+          <View style={style.pickerModalContent}>
+            <Text style={[style.modalTitle, { marginBottom: 10 }]}>
               Seleccionar Precio
             </Text>
             {/* Check Button para marcar como Gratis */}
             <TouchableOpacity
-              style={styles.checkContainer}
+              style={style.checkContainer}
               onPress={() => setFreeEvent(!freeEvent)}
             >
               <Icon
@@ -670,25 +684,25 @@ export default function EditEvent({ route, navigation }) {
                 size={24}
                 color="#fff"
               />
-              <Text style={styles.checkText}>Evento Gratis</Text>
+              <Text style={style.checkText}>Evento Gratis</Text>
             </TouchableOpacity>
             {/* Si no se marca como Gratis se muestran las opciones e input */}
             {!freeEvent && (
               <>
-                <View style={styles.priceOptionsContainer}>
+                <View style={style.priceOptionsContainer}>
                   {priceOptions.map((opt, idx) => (
                     <TouchableOpacity
                       key={idx}
                       style={[
-                        styles.priceOptionButton,
-                        customPrice === opt && styles.priceOptionButtonSelected,
+                        style.priceOptionButton,
+                        customPrice === opt && style.priceOptionButtonSelected,
                       ]}
                       onPress={() => setCustomPrice(opt)}
                     >
                       <Text
                         style={[
-                          styles.priceOptionText,
-                          customPrice === opt && styles.priceOptionTextSelected,
+                          style.priceOptionText,
+                          customPrice === opt && style.priceOptionTextSelected,
                         ]}
                       >
                         {opt}€
@@ -697,7 +711,7 @@ export default function EditEvent({ route, navigation }) {
                   ))}
                 </View>
                 <TextInput
-                  style={styles.priceInput}
+                  style={style.priceInput}
                   placeholder="Otro precio"
                   placeholderTextColor="#888"
                   keyboardType="numeric"
@@ -706,18 +720,18 @@ export default function EditEvent({ route, navigation }) {
                 />
               </>
             )}
-            <View style={styles.pickerModalButtons}>
+            <View style={style.pickerModalButtons}>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={hidePricePicker}
               >
-                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+                <Text style={style.pickerModalButtonText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={confirmPrice}
               >
-                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+                <Text style={style.pickerModalButtonText}>Confirmar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -731,8 +745,8 @@ export default function EditEvent({ route, navigation }) {
         animationType="slide"
         onRequestClose={hideMapPicker}
       >
-        <View style={styles.pickerModalContainer}>
-          <View style={[styles.pickerModalContent, { height: 400 }]}>
+        <View style={style.pickerModalContainer}>
+          <View style={[style.pickerModalContent, { height: 400 }]}>
             <MapView
               style={{ flex: 1, borderRadius: 10 }}
               initialRegion={{
@@ -747,18 +761,18 @@ export default function EditEvent({ route, navigation }) {
             >
               <Marker coordinate={selectedCoordinates} />
             </MapView>
-            <View style={styles.pickerModalButtons}>
+            <View style={style.pickerModalButtons}>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={hideMapPicker}
               >
-                <Text style={styles.pickerModalButtonText}>Cancelar</Text>
+                <Text style={style.pickerModalButtonText}>Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={confirmMapPicker}
               >
-                <Text style={styles.pickerModalButtonText}>Confirmar</Text>
+                <Text style={style.pickerModalButtonText}>Confirmar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -772,23 +786,23 @@ export default function EditEvent({ route, navigation }) {
         animationType="fade"
         onRequestClose={hideCancelConfirmation}
       >
-        <View style={styles.pickerModalContainer}>
-          <View style={[styles.pickerModalContent, { padding: 20 }]}>
-            <Text style={[styles.modalTitle, { marginBottom: 10 }]}>
+        <View style={style.pickerModalContainer}>
+          <View style={[style.pickerModalContent, { padding: 20 }]}>
+            <Text style={[style.modalTitle, { marginBottom: 10 }]}>
               ¿Estás seguro de cancelar el evento?
             </Text>
-            <View style={styles.pickerModalButtons}>
+            <View style={style.pickerModalButtons}>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={hideCancelConfirmation}
               >
-                <Text style={styles.pickerModalButtonText}>No</Text>
+                <Text style={style.pickerModalButtonText}>No</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.pickerModalButton}
+                style={style.pickerModalButton}
                 onPress={confirmCancelEvent}
               >
-                <Text style={styles.pickerModalButtonText}>Sí</Text>
+                <Text style={style.pickerModalButtonText}>Sí</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -798,28 +812,28 @@ export default function EditEvent({ route, navigation }) {
       {/* Modal de progreso centrado */}
       {loading && (
         <Modal visible={loading} transparent animationType="fade">
-          <View style={styles.progressModalContainer}>
-            <View style={styles.progressModalContent}>
+          <View style={style.progressModalContainer}>
+            <View style={style.progressModalContent}>
               {updateStatus === null ? (
                 <>
                   <ActivityIndicator size="large" color="#007bff" />
-                  <Text style={styles.loadingText}>Actualizando...</Text>
+                  <Text style={style.loadingText}>Actualizando...</Text>
                 </>
               ) : updateStatus === "success" ? (
                 <>
                   <Icon name="checkmark-circle-outline" size={50} color="green" />
-                  <Text style={styles.loadingText}>Subido con éxito</Text>
+                  <Text style={style.loadingText}>Subido con éxito</Text>
                 </>
               ) : (
                 <>
                   <Icon name="close-circle-outline" size={50} color="red" />
-                  <Text style={styles.loadingText}>Error al subir</Text>
+                  <Text style={style.loadingText}>Error al subir</Text>
                 </>
               )}
-              <View style={styles.progressBar}>
+              <View style={style.progressBar}>
                 <Animated.View
                   style={[
-                    styles.progressFill,
+                    style.progressFill,
                     {
                       width: progress.interpolate({
                         inputRange: [0, 100],
@@ -844,7 +858,7 @@ export default function EditEvent({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#000",

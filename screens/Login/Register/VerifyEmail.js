@@ -28,8 +28,8 @@ export default function VerifyEmailScreen({ route, navigation }) {
         console.log("Payload enviado:", payload);
         
         const response = await axios.post(`${API_URL}${REGISTER_ENDPOINT}`, payload);
-        
-        toast.show(response.data.message || "Registro exitoso", {
+        console.log(response);
+        toast.show("Registro exitoso", {
           type: "success",
           placement: "top",
           duration: 3000,

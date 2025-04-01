@@ -249,7 +249,7 @@ export default StyleSheet.create({
   },
   emailHighlight: {
     fontWeight: "bold",
-    color: "#1e90fa", // Color llamativo para el correo
+    color: "#a600ff", // Color llamativo para el correo
   },
   inputVE: {
     width: "100%",
@@ -263,7 +263,7 @@ export default StyleSheet.create({
     borderColor: "grey",
   },
   modernButtonVE: {
-    backgroundColor: "#1e90ff",
+    backgroundColor: "#FFCC00",
     paddingVertical: 15,
     paddingHorizontal: 20,
     borderRadius: 25,
@@ -272,7 +272,7 @@ export default StyleSheet.create({
     width: "100%",
   },
   modernButtonTextVE: {
-    color: "#fff",
+    color: "black",
     fontSize: 16,
     fontWeight: "bold",
     textTransform: "uppercase",
@@ -281,7 +281,7 @@ export default StyleSheet.create({
     marginTop: 10,
   },
   additionalButtonTextVE: {
-    color: "#1e90ff",
+    color: "grey",
     fontSize: 16,
     textDecorationLine: "underline",
     textAlign: "center",
@@ -472,6 +472,10 @@ export default StyleSheet.create({
   chatSectionContainer: {
     width: "100%",
     marginVertical: 20,
+  },
+  chatEditSectionContainer: {
+    width: "100%",
+    
   },
   sectionTitle: {
     fontSize: 20,

@@ -4,6 +4,8 @@ import { useToast } from "react-native-toast-notifications";
 import styles from "../../../styles";
 import mainLogo from "../../../assets/l4s.png";
 import SkeletonLoader from "../../../components/SkeletonLoader"; // Importa el Skeleton Loader
+import { API_URL } from "../../../API/API"
+
 
 export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState("");
@@ -56,15 +58,43 @@ export default function RegisterScreen({ navigation }) {
     navigation.navigate("VerifyEmail", { email, verificationCode, password, roles: ["ROLE_USUARIO"] }); // Navega con datos
   };
 
-  const sendVerificationEmail = (email, code) => {
-    // Simula el envío del correo
-    console.log(`Enviando correo a ${email} con código: ${code}`);
-    toast.show("Correo enviado", {
-      type: "info",
-      placement: "top",
-      duration: 3000,
-    });
+  const sendVerificationEmail = async (email, code) => {
+    try {
+      const response = await fetch("http://192.168.31.11:9191/email/send-code", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+          // Si tu API requiere autenticación, incluye aquí el header Authorization:
+          // 'Authorization': 'Bearer <tu-token>'
+        },
+        body: JSON.stringify({ email, code })
+      });
+  
+      if (response.ok) {
+        console.log(`Correo enviado a ${email} con código: ${code}`);
+        toast.show("Correo enviado", {
+          type: "info",
+          placement: "top",
+          duration: 3000,
+        });
+      } else {
+        console.error("Error al enviar el correo, código de estado:", response.status);
+        toast.show("Error al enviar correo", {
+          type: "danger",
+          placement: "top",
+          duration: 3000,
+        });
+      }
+    } catch (error) {
+      console.error("Error de red:", error);
+      toast.show("Error de red", {
+        type: "danger",
+        placement: "top",
+        duration: 3000,
+      });
+    }
   };
+  
 
   if (isLoading) {
     return <SkeletonLoader />; // Muestra el skeleton loader mientras se carga
