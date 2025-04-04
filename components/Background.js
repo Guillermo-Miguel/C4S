@@ -27,6 +27,7 @@ const BackgroundWrapper = ({ children }) => {
       source={require("../assets/back.png")}
       style={StyleSheet.absoluteFill}
       resizeMode="cover"
+      
     >
       {/* Overlay opcional para oscurecer la imagen */}
       <View style={styles.overlay} />
@@ -44,7 +45,8 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    backgroundColor: "rgba(0, 0, 0, 0.63)",
+    
   },
 });
 

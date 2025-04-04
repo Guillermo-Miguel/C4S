@@ -419,6 +419,7 @@ export default StyleSheet.create({
   detailImage: {
     width: "100%",
     height: 300,
+   
   },
   overlayContainer: {
     flex: 1,

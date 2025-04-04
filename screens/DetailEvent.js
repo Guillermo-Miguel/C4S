@@ -73,7 +73,7 @@ export default function DetailEvent({ route }) {
   const showVerificationInfo = () => {
     Alert.alert(
       "Verificado por Live4Speed",
-      "Este evento ha sido verificado como legítimo por nuestro equipo. Puedes confiar en la autenticidad de los datos proporcionados."
+      "Este evento ha sido verificado como legítimo por nuestro equipo. Puedes confiar en la autenticidad de los datos proporcionados ✅"
     );
   };
 
@@ -201,91 +201,121 @@ export default function DetailEvent({ route }) {
     }
   };
 
-  return (
-    <BackgroundWrapper>
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+return (
+  <BackgroundWrapper>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        style={[styles.screenContainer, { backgroundColor: "transparent" }]}
+        contentContainerStyle={styles.scrollContentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Imagen principal con overlay */}
+        <ImageBackground
+          source={{ uri: `data:image/jpeg;base64,${item.image}` }}
+          style={styles.detailImage}
         >
-          <ScrollView
-            style={[styles.screenContainer, { backgroundColor: "transparent" }]}
-            contentContainerStyle={styles.scrollContentContainer}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Imagen principal con overlay */}
-            <ImageBackground
-              source={{ uri: `data:image/jpeg;base64,${item.image}` }}
-              style={styles.detailImage}
-             
-            >
-              <View style={styles.overlayContainer}>
-                <Text style={styles.overlayTitle}>{item.title}</Text>
-                {item.verificated ? (
-                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
-                    <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
-                    <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
-                      Verificado por L4S
-                    </Text>
-                    <TouchableOpacity onPress={showVerificationInfo} style={{ marginLeft: 10 }}>
-                      <FontAwesome5 name="info-circle" size={18} color="#1DA1F2" />
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
-                    <FontAwesome5 name="times-circle" size={18} color="lightgray" style={{ marginRight: 5 }} />
-                    <Text style={{ fontSize: 14, fontWeight: "bold", color: "lightgray" }}>
-                      Este evento no está verificado
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </ImageBackground>
-
-            {/* Detalles del evento */}
-            <Animated.View style={[styles.card, animatedStyle]}>
-              {eventStatus === "Motores en marcha" ? (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <LottieView
-                    source={require("../assets/animations/wheel.json")}
-                    autoPlay
-                    loop
-                    style={{ width: 80, height: 80, marginRight: 10 }}
-                  />
-                  <Animated.Text style={[{ fontSize: 20, fontWeight: "bold" }, animatedTextStyle]}>
-                    {eventStatus}
-                  </Animated.Text>
-                  <LottieView
-                    source={require("../assets/animations/wheel.json")}
-                    autoPlay
-                    loop
-                    style={{ width: 80, height: 80, marginLeft: 15, transform: [{ scaleX: -1 }] }}
-                  />
-                </View>
-              ) : (
-                <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor }}>
-                  {eventStatus}
+          <View style={styles.overlayContainer}>
+            <Text style={styles.overlayTitle}>{item.title}</Text>
+            {item.verificated ? (
+              <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                <FontAwesome5
+                  name="check-circle"
+                  size={18}
+                  color="#1DA1F2"
+                  style={{ marginRight: 5 }}
+                />
+                <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
+                  Verificado por L4S
                 </Text>
-              )}
-              <Text style={styles.detailDescription}>{item.description}</Text>
-              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
+                <TouchableOpacity onPress={showVerificationInfo} style={{ marginLeft: 10 }}>
+                  <FontAwesome5 name="info-circle" size={18} color="#1DA1F2" />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                <FontAwesome5
+                  name="times-circle"
+                  size={18}
+                  color="lightgray"
+                  style={{ marginRight: 5 }}
+                />
+                <Text style={{ fontSize: 14, fontWeight: "bold", color: "lightgray" }}>
+                  Este evento no está verificado
+                </Text>
+              </View>
+            )}
+          </View>
+        </ImageBackground>
 
-              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 15 }} />
-                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>
-                {item.date}
-              </Text>
-              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
-              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+        {/* Detalles del evento */}
+        <Animated.View style={[styles.card, animatedStyle]}>
+          {eventStatus === "Motores en marcha" ? (
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <LottieView
+                source={require("../assets/animations/wheel.json")}
+                autoPlay
+                loop
+                style={{ width: 80, height: 80, marginRight: 10 }}
+              />
+              <Animated.Text style={[{ fontSize: 20, fontWeight: "bold" }, animatedTextStyle]}>
+                {eventStatus}
+              </Animated.Text>
+              <LottieView
+                source={require("../assets/animations/wheel.json")}
+                autoPlay
+                loop
+                style={{ width: 80, height: 80, marginLeft: 15, transform: [{ scaleX: -1 }] }}
+              />
+            </View>
+          ) : (
+            <Text style={{ fontSize: 26, fontWeight: "bold", color: eventColor }}>
+              {eventStatus}
+            </Text>
+          )}
+          <Text style={styles.detailDescription}>{item.description}</Text>
 
-                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Lugar: </Text>
-                {item.site}
-              </Text>
-              <Text style={{ fontSize: 16, color: "#CCCCCC", marginTop: 10 }}>
-              <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+            <FontAwesome5
+              name="calendar-check"
+              size={18}
+              color="rgb(48, 177, 44)"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
+              <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>
+              {item.date}
+            </Text>
+          </View>
 
-                <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Estilo: </Text>
-                {item.style}
-              </Text>
-            </Animated.View>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+            <FontAwesome5
+              name="route"
+              size={18}
+              color="rgb(65, 172, 190)"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
+              <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Lugar: </Text>
+              {item.site}
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+            <FontAwesome5
+              name="icons"
+              size={18}
+              color="rgb(206, 78, 142)"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
+              <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Estilo: </Text>
+              {item.style}
+            </Text>
+          </View>
+        </Animated.View>
 
             {/* Resto del contenido: Cartel, Entradas, Ubicación, Calendario, Redes Sociales, Compartir y Chat */}
             {/* ... */}
@@ -311,7 +341,7 @@ export default function DetailEvent({ route }) {
                 ) : (
                   <View>
                     <Text style={styles.detailDescriptionticket}>
-                      Precio: <Text style={{ fontWeight: "bold", color: "#FFD700" }}>{item.price}</Text>, sujeto a cambios según el organizador del evento.
+                      Precio: <Text style={{ fontWeight: "bold", color: "#FFD700" }}>{item.price}</Text>€, sujeto a cambios según el organizador del evento.
                     </Text>
                   </View>
                 )}

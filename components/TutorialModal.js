@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   animation: {
-    width: 280,
-    height: 280,
+    width: 250,
+    height: 250,
     marginBottom: 15,
   },
   instructions: {

@@ -17,8 +17,12 @@ import FilterModal from "../Models/FilterModal";
 import OrderModal from "../Models/OrderModal";
 import EventListItem from "./EventListItem";
 import { fetchAllEvents } from "../../API/API";
+import { EasterEggOverlay } from "../../components/easteregg"
+
+
 
 export default function HomeScreen({ navigation }) {
+  // Estados existentes...
   const [favorites, setFavorites] = useState([]);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [isOrderVisible, setIsOrderVisible] = useState(false);
@@ -29,14 +33,47 @@ export default function HomeScreen({ navigation }) {
     selectedRegion: "Todas",
     selectedStyle: "Todos",
     selectedVerification: "Todos",
-    freeOnly: false,    // Nuevo: para indicar solo eventos gratuitos
-    minPrice: 0,        // Nuevo: límite inferior del rango
-    maxPrice: 100,      // Nuevo: límite superior del rango
+    freeOnly: false,
+    minPrice: 0,
+    maxPrice: 100,
   });
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Cargar eventos desde la API
+  // Estados para confetti y Easter Egg
+  const [bannerTapCount, setBannerTapCount] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showEasterEgg, setShowEasterEgg] = useState(false);
+
+  const handleBannerTap = () => {
+    setBannerTapCount((prev) => {
+      const newCount = prev + 1;
+      if (newCount >= 5) {
+        // Mostrar confetti inmediatamente
+        setShowConfetti(true);
+        // Reiniciar contador
+        setBannerTapCount(0);
+        // Mostrar Easter Egg después de 2 segundos
+        setTimeout(() => {
+          setShowEasterEgg(true);
+        }, 1000);
+      }
+      return newCount;
+    });
+  };
+
+  // Ocultar el confetti automáticamente tras 3 segundos
+  useEffect(() => {
+    let confettiTimer;
+    if (showConfetti) {
+      confettiTimer = setTimeout(() => {
+        setShowConfetti(false);
+      }, 3000);
+    }
+    return () => clearTimeout(confettiTimer);
+  }, [showConfetti]);
+
+  // Resto del código de carga de eventos, filtros, etc.
   const loadEvents = async () => {
     try {
       const events = await fetchAllEvents();
@@ -78,9 +115,8 @@ export default function HomeScreen({ navigation }) {
     if (filters.selectedRegion !== "Todas") count++;
     if (filters.selectedStyle !== "Todos") count++;
     if (filters.selectedVerification !== "Todos") count++;
-    // Se considera el filtro de precio como activo si se ha marcado "Gratis"
-    // o si se ha modificado el valor mínimo o máximo respecto a los valores por defecto.
-    if (filters.freeOnly || filters.minPrice !== 0 || filters.maxPrice !== 100) count++;
+    if (filters.freeOnly || filters.minPrice !== 0 || filters.maxPrice !== 100)
+      count++;
     return count;
   };
 
@@ -122,11 +158,8 @@ export default function HomeScreen({ navigation }) {
     await AsyncStorage.setItem("favorites", JSON.stringify(updatedFavorites));
   };
 
-  // Función para aplicar filtros (incluyendo el de precio)
   const applyFilters = (events, filters) => {
     let filtered = [...events];
-
-    // Filtro por rango de fechas
     if (Object.keys(filters.selectedDates).length > 0) {
       const dates = Object.keys(filters.selectedDates);
       const startDate = new Date(dates[0]);
@@ -136,46 +169,32 @@ export default function HomeScreen({ navigation }) {
         return eventDate >= startDate && eventDate <= endDate;
       });
     }
-    // Filtro por región
     if (filters.selectedRegion !== "Todas") {
       filtered = filtered.filter((item) => item.site === filters.selectedRegion);
     }
-    // Filtro por estilo
     if (filters.selectedStyle !== "Todos") {
       filtered = filtered.filter((item) => item.style === filters.selectedStyle);
     }
-    // Filtro por verificación
     if (filters.selectedVerification !== "Todos") {
       const isVerified = filters.selectedVerification === "Verificado";
       filtered = filtered.filter((item) => item.verificated === isVerified);
     }
-
-    // Filtro de precio:
     if (filters.freeOnly) {
-      // Si se marcó "Gratis", se muestran solo los eventos gratuitos.
       filtered = filtered.filter(
         (item) => item.price.toLowerCase() === "gratis"
       );
-    } else if (
-      filters.minPrice !== undefined &&
-      filters.maxPrice !== undefined
-    ) {
-      // Se filtran los eventos de pago (y los gratuitos, que se tratan como 0)
+    } else if (filters.minPrice !== undefined && filters.maxPrice !== undefined) {
       filtered = filtered.filter((item) => {
         if (item.price.toLowerCase() === "gratis") {
-          // Consideramos los eventos gratuitos como 0
           return 0 >= filters.minPrice && 0 <= filters.maxPrice;
         }
-        // Remover el símbolo de moneda (por ejemplo "€") y convertir a número
         const priceNum = parseFloat(item.price.replace("€", ""));
         return priceNum >= filters.minPrice && priceNum <= filters.maxPrice;
       });
     }
-
     return filtered;
   };
 
-  // Función para ordenar datos (ajustada para tratar "Gratis" como 0)
   const sortData = (criteria) => {
     const sorted = [...filteredData];
     if (criteria === "dateAsc") {
@@ -214,13 +233,30 @@ export default function HomeScreen({ navigation }) {
     <SafeAreaView style={styles.safeArea}>
       {/* AppBar con banner */}
       <View style={styles.bannerContainer}>
-        <Image
-          source={require("../../assets/l4s.png")}
-          style={styles.bannerImage}
-        />
+        <TouchableOpacity onPress={handleBannerTap} style={styles.bannerTouchable}>
+          <Image
+            source={require("../../assets/l4s.png")}
+            style={styles.bannerImage}
+          />
+        </TouchableOpacity>
       </View>
 
-      {/* Barra de búsqueda siempre visible */}
+      {/* Confetti */}
+      {showConfetti && (
+        <LottieView
+          source={require("../../assets/animations/confetti.json")}
+          autoPlay
+          loop={false}
+          style={styles.confetti}
+        />
+      )}
+
+      {/* Easter Egg Overlay */}
+      {showEasterEgg && (
+        <EasterEggOverlay onClose={() => setShowEasterEgg(false)} />
+      )}
+
+      {/* Resto de la UI */}
       <View style={styles.searchBarContainer}>
         <View style={styles.searchInputContainer}>
           <FontAwesome
@@ -238,8 +274,6 @@ export default function HomeScreen({ navigation }) {
           />
         </View>
       </View>
-
-      {/* Botones de filtros y relevancia */}
       <View style={styles.optionsContainer}>
         <TouchableOpacity
           style={styles.optionButton}
@@ -264,16 +298,12 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.optionText}>Relevancia</Text>
         </TouchableOpacity>
       </View>
-
-      {/* Contador de resultados */}
       <View style={styles.resultsCounterContainer}>
         <Text style={styles.resultsCounterText}>
           {filteredData.length} Resultados
         </Text>
       </View>
-
       <View style={styles.screenContainer}>
-        {/* Lista de eventos o animación de "no resultados" */}
         {filteredData.length === 0 ? (
           <View style={styles.emptyContainer}>
             <LottieView
@@ -303,8 +333,6 @@ export default function HomeScreen({ navigation }) {
             onRefresh={handleRefreshWithConfirmation}
           />
         )}
-
-        {/* Modales */}
         <OrderModal
           visible={isOrderVisible}
           onClose={() => setIsOrderVisible(false)}
@@ -329,19 +357,68 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#000",
   },
-  screenContainer: {
-    flex: 1,
-    paddingHorizontal: 20,
-    backgroundColor: "#000",
-  },
   bannerContainer: {
     alignItems: "center",
     marginVertical: 20,
+  },
+  bannerTouchable: {
+    width: "100%",
+    alignItems: "center",
   },
   bannerImage: {
     width: "100%",
     height: 40,
     resizeMode: "contain",
+  },
+  confetti: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    zIndex: 999,
+    pointerEvents: "none",
+    transform: [{ scale: 2 }],
+  },
+  easterEggOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.85)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1000,
+    padding: 20,
+  },
+  easterEggContent: {
+    backgroundColor: "#222",
+    padding: 20,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  easterEggTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#FFD700",
+    marginBottom: 10,
+  },
+  easterEggMessage: {
+    fontSize: 16,
+    color: "#fff",
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  backButton: {
+    backgroundColor: "#1DA1F2",
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  backButtonText: {
+    color: "#fff",
+    fontSize: 16,
   },
   searchBarContainer: {
     backgroundColor: "#121212",
@@ -417,6 +494,11 @@ const styles = StyleSheet.create({
   resultsCounterText: {
     fontSize: 16,
     color: "#fff",
+  },
+  screenContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    backgroundColor: "#000",
   },
   emptyContainer: {
     flex: 1,

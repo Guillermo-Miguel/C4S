@@ -185,7 +185,7 @@ export default function LoginScreen({ navigation }) {
             <Switch
               value={rememberMe}
               onValueChange={setRememberMe}
-              trackColor={{ false: "#ccc", true: "#FACC02" }}
+              trackColor={{ false: "#ccc", true: "#7600b5" }}
               thumbColor={rememberMe ? "#FACC02" : "#f4f4f4"}
             />
           </View>
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   versionText: {
-    color: "rgba(128, 128, 128, 0.6)",
+    color: "rgb(226, 226, 226)",
     fontSize: 14,
   },
 });
