@@ -64,52 +64,62 @@ export default function LoginScreen({ navigation }) {
     outputRange: ['#7600b5', '#a600ff'],
   });
 
-  const handleLogin = async () => {
-    if (!email || !password) {
-      toast.show("Por favor, ingresa tu correo y contraseña.", {
-        type: "danger",
-        placement: "top",
-        duration: 3000,
-      });
-      return;
-    }
 
-    try {
-      const credentials = { email: email.trim(), password };
-      const userData = await loginUser(credentials);
-
-      await AsyncStorage.setItem("userData", JSON.stringify(userData));
-
-      if (rememberMe) {
-        await AsyncStorage.setItem("rememberedEmail", email.trim());
-        await AsyncStorage.setItem("rememberedPassword", password);
-        await AsyncStorage.setItem("rememberUser", "true");
-      } else {
-        await AsyncStorage.removeItem("rememberedEmail");
-        await AsyncStorage.removeItem("rememberedPassword");
-        await AsyncStorage.setItem("rememberUser", "false");
-      }
-
-      toast.show("Inicio de sesión exitoso", {
-        type: "success",
-        placement: "top",
-        duration: 3000,
-      });
-
-      navigation.navigate("Main");
-    } catch (error) {
-      console.error("Error en el inicio de sesión:", error);
-
-      toast.show(
-        error.response?.data?.message || "Correo o contraseña incorrectos",
-        {
+  
+    const handleLogin = async () => {
+      if (!email || !password) {
+        toast.show("Por favor, ingresa tu correo y contraseña.", {
           type: "danger",
           placement: "top",
           duration: 3000,
+        });
+        return;
+      }
+    
+      try {
+        // Normaliza el email
+        const normalizedEmail = email.trim().toLowerCase();
+    
+        // Usa el email normalizado en las credenciales
+        const credentials = { email: normalizedEmail, password };
+        const userData = await loginUser(credentials);
+    
+        // Crea un objeto que reemplace el email con la versión normalizada
+        const normalizedUserData = { ...userData, email: userData.email.toLowerCase() };
+    
+        await AsyncStorage.setItem("userData", JSON.stringify(normalizedUserData));
+    
+        if (rememberMe) {
+          await AsyncStorage.setItem("rememberedEmail", normalizedEmail);
+          await AsyncStorage.setItem("rememberedPassword", password);
+          await AsyncStorage.setItem("rememberUser", "true");
+        } else {
+          await AsyncStorage.removeItem("rememberedEmail");
+          await AsyncStorage.removeItem("rememberedPassword");
+          await AsyncStorage.setItem("rememberUser", "false");
         }
-      );
-    }
-  };
+    
+        toast.show("Inicio de sesión exitoso", {
+          type: "success",
+          placement: "top",
+          duration: 3000,
+        });
+    
+        navigation.navigate("Main");
+      } catch (error) {
+        console.error("Error en el inicio de sesión:", error);
+        toast.show(
+          error.response?.data?.message || "Correo o contraseña incorrectos",
+          {
+            type: "danger",
+            placement: "top",
+            duration: 3000,
+          }
+        );
+      }
+    };
+    
+  
 
   // Función para iniciar sesión como invitado
   const handleGuestLogin = () => {
@@ -201,13 +211,9 @@ export default function LoginScreen({ navigation }) {
             </AnimatedTouchableOpacity>
             <TouchableOpacity
               style={styles.additionalButton}
-              onPress={() =>
-                toast.show("Funcionalidad no implementada aún.", {
-                  type: "warning",
-                  placement: "top",
-                  duration: 3000,
-                })
-              }
+              onPress={() => navigation.navigate("UpdatePassword")}
+
+              
             >
               <Text style={styles.additionalButtonText}>
                 ¿Olvidaste tu contraseña?

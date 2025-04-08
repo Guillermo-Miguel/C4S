@@ -15,7 +15,8 @@ export default function FavoritesScreen({ navigation }) {
     if (!email || email === "invitado") return;
     const fetchFavorites = async () => {
       try {
-        const response = await axios.get(`${API_URL}/evento/getFavEvents/${email}`);
+        const normalizatedEmail = email.trim().toLowerCase();
+        const response = await axios.get(`${API_URL}/evento/getFavEvents/${normalizatedEmail}`);
         setFavorites(response.data);
       } catch (error) {
         console.error("Error al obtener los eventos favoritos:", error);

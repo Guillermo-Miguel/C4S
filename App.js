@@ -33,6 +33,7 @@ import EditEvent from "./screens/Profile/EditEvent";
 import * as Notifications from 'expo-notifications';
 import TutorialModal from "./components/TutorialModal";
 import { API_URL } from "./API/API";
+import {ForgotPasswordScreen} from "./screens/Login/UpdatePassword";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -221,6 +222,9 @@ export default function App() {
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="EditEvent" component={EditEvent} />
             <Stack.Screen name="Tutorial" component={TutorialModal}/>
+            <Stack.Screen name="UpdatePassword" component={ForgotPasswordScreen}/>
+
+
           </Stack.Navigator>
         </NavigationContainer>
         {/* Mostrar el tutorial si es la primera vez que se abre la app */}

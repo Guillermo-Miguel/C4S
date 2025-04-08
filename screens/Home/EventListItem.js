@@ -11,10 +11,11 @@ export default function EventListItem({ item, navigation }) {
   const { email } = useContext(UserContext); // Obtenemos el email desde el contexto
   const [isFavorite, setIsFavorite] = useState(false);
   const [showRequiredLogin, setShowRequiredLogin] = useState(false);
+  const normalizatedEmail = email.trim().toLowerCase();
 
   useEffect(() => {
-    if (!email || email === "invitado") return; // Evita la petición si no hay email o es invitado
-    fetch(`${API_URL}/evento/getFavByEmail/${email}`)
+    if (!normalizatedEmail || normalizatedEmail === "invitado") return; // Evita la petición si no hay email o es invitado
+    fetch(`${API_URL}/evento/getFavByEmail/${normalizatedEmail}`)
       .then((response) => response.json())
       .then((data) => {
         if (data.includes(item.id)) {
@@ -26,17 +27,17 @@ export default function EventListItem({ item, navigation }) {
       .catch((error) => {
         console.error("Error al obtener favoritos:", error);
       });
-  }, [item.id, email]);
+  }, [item.id, normalizatedEmail]);
 
   const toggleFavorite = () => {
-    if (!email) return Alert.alert("Email no definido");
-    if (email === "invitado") {
+    if (!normalizatedEmail) return Alert.alert("Email no definido");
+    if (normalizatedEmail === "invitado") {
       setShowRequiredLogin(true);
       return;
     }
     if (!isFavorite) {
       // Si no es favorito, se añade el evento a favoritos
-      fetch(`${API_URL}/evento/addFav/${email}/${item.id}`, {
+      fetch(`${API_URL}/evento/addFav/${normalizatedEmail}/${item.id}`, {
         method: "POST",
       })
         .then((response) => response.text())
@@ -49,7 +50,7 @@ export default function EventListItem({ item, navigation }) {
         });
     } else {
       // Si ya es favorito, se elimina de la lista de favoritos
-      fetch(`${API_URL}/evento/deletedFav/${email}/${item.id}`, {
+      fetch(`${API_URL}/evento/deletedFav/${normalizatedEmail}/${item.id}`, {
         method: "DELETE",
       })
         .then((response) => response.text())
