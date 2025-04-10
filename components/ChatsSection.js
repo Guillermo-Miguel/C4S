@@ -1,4 +1,5 @@
 // components/ChatsSection.js
+// components/ChatsSection.js
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -11,23 +12,26 @@ import {
   Animated,
   Easing,
   Keyboard,
-  ScrollView
+  ScrollView,
+  Modal // <- AÑADIDO
 } from "react-native";
 import { API_URL } from "../API/API";
 import { FontAwesome5 } from "@expo/vector-icons";
+import RequiredLogin from "../components/RequiredLogin"; // <- AÑADIDO (ajusta ruta si es necesario)
 
 const AnimatedFontAwesome5 = Animated.createAnimatedComponent(FontAwesome5);
 
 export default function ChatsSection({ chats: initialChats, userName = "Anónimo", eventId }) {
   const [chats, setChats] = useState(initialChats || []);
   const [newMessage, setNewMessage] = useState("");
+  const [showRequiredLogin, setShowRequiredLogin] = useState(false); // <- NUEVO
   const inputRef = useRef(null);
 
-  // Animación para el botón de enviar
   const sendAnim = useRef(new Animated.Value(0)).current;
   const sendColor = sendAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#FFAA00', '#FFCC00']  });
+    outputRange: ['#FFAA00', '#FFCC00']
+  });
 
   useEffect(() => {
     Animated.loop(
@@ -48,20 +52,23 @@ export default function ChatsSection({ chats: initialChats, userName = "Anónimo
     ).start();
   }, []);
 
-  // Al pulsar un mensaje, prellenamos el input para responder
   const handleReply = (chat) => {
     setNewMessage(`@${chat.user} `);
     inputRef.current?.focus();
   };
 
   const handleSend = async () => {
+    if (userName.toLowerCase() === "invitado") {
+      setShowRequiredLogin(true); // <- Mostrar modal si es invitado
+      return;
+    }
+
     if (!newMessage.trim()) return;
 
     try {
       const url = `${API_URL}/evento/addChat/${eventId}?user=${encodeURIComponent(userName)}&mensaje=${encodeURIComponent(newMessage)}`;
       const response = await fetch(url, { method: "POST" });
       if (response.ok) {
-        // Se añade el nuevo mensaje al estado local con un id provisional
         const newChat = { id: Date.now().toString(), user: userName, mensaje: newMessage };
         setChats((prevChats) => [...prevChats, newChat]);
         setNewMessage("");
@@ -151,9 +158,20 @@ export default function ChatsSection({ chats: initialChats, userName = "Anónimo
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Modal con RequiredLogin */}
+      <Modal
+        visible={showRequiredLogin}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowRequiredLogin(false)}
+      >
+        <RequiredLogin />
+      </Modal>
     </ImageBackground>
   );
 }
+
 
 const styles = StyleSheet.create({
   background: {

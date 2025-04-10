@@ -11,7 +11,8 @@ import {
   Share,
   KeyboardAvoidingView,
   Platform,
-  StyleSheet
+  StyleSheet,
+  Modal
 } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import MapView, { Marker } from "react-native-maps";
@@ -27,12 +28,19 @@ import LottieView from "lottie-react-native";
 import ChatsSection from "../components/ChatsSection";
 import { UserContext } from "../screens/UserContext";
 import BackgroundWrapper from "../components/Background"; // Asegúrate de la ruta
+import RequiredLogin from "../components/RequiredLogin"; // Ajusta la ruta si es distinta
+
 
 
 export default function DetailEvent({ route }) {
   const { item } = route.params;
   const user = useContext(UserContext);
   const email = user?.email;
+  const [showRequiredLogin, setShowRequiredLogin] = React.useState(false);
+  const isInvitado = !email || email.trim().toLowerCase() === "invitado";
+  console.log(isInvitado, email);
+
+
 
   // Animación de entrada para los elementos
   const translateY = useSharedValue(100);
@@ -345,8 +353,15 @@ return (
                     </Text>
                   </View>
                 )}
-                <TouchableOpacity
-                  onPress={() => Linking.openURL(item.urlPrice)}
+              <TouchableOpacity
+  onPress={() => {
+    if (isInvitado) {
+      setShowRequiredLogin(true);
+    } else {
+      Linking.openURL(item.urlPrice);
+    }
+  }}
+
                   style={[styles.actionButton, { backgroundColor: "#4CAF50", marginTop: 10 }]}
                 >
                   <FontAwesome5 name="external-link-alt" size={18} color="white" style={{ marginRight: 10 }} />
@@ -376,7 +391,17 @@ return (
                   />
                 </MapView>
               </View>
-              <TouchableOpacity onPress={openMaps} style={styles.actionButton}>
+              <TouchableOpacity
+  onPress={() => {
+    if (isInvitado) {
+      setShowRequiredLogin(true);
+    } else {
+      openMaps();
+    }
+  }}
+  style={styles.actionButton}
+>
+
                 <FontAwesome5 name="map-marker-alt" size={18} color="white" style={{ marginRight: 10 }} />
                 <Text style={styles.actionButtonText}>Ir al evento</Text>
               </TouchableOpacity>
@@ -385,7 +410,14 @@ return (
             <View style={styles.sectionContainer}>
               <Text style={styles.sectionTitle}>Calendario</Text>
               <TouchableOpacity
-                onPress={addToCalendar}
+  onPress={() => {
+    if (isInvitado) {
+      setShowRequiredLogin(true);
+    } else {
+      addToCalendar();
+    }
+  }}
+
                 style={[styles.actionButton, { backgroundColor: "#FF6347" }]}
               >
                 <FontAwesome5 name="calendar-plus" size={18} color="white" style={{ marginRight: 10 }} />
@@ -421,6 +453,15 @@ return (
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+        <Modal
+  visible={showRequiredLogin}
+  transparent={true}
+  animationType="slide"
+  onRequestClose={() => setShowRequiredLogin(false)}
+>
+  <RequiredLogin />
+</Modal>
+
         </BackgroundWrapper>
   );
 }
