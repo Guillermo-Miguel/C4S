@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useContext } from "react";
 import {
   SafeAreaView,
   View,
@@ -18,6 +18,8 @@ import { useNavigation } from "@react-navigation/native";
 import * as Notifications from 'expo-notifications';
 import { BlurView } from "expo-blur";
 import RequiredLogin from "../../components/RequiredLogin";
+import { useFocusEffect } from "@react-navigation/native";
+
 
 const handleGoHome = () => {
   if (navigation) {
@@ -27,7 +29,8 @@ const handleGoHome = () => {
 
 export default function Profile() {
   const user = useContext(UserContext);
-  const email = user?.email;
+  const emailMayus = user?.email;
+  const email = emailMayus.trim().toLowerCase();
   const navigation = useNavigation();
 
   const [events, setEvents] = useState([]);
@@ -35,11 +38,14 @@ export default function Profile() {
   // "asc": eventos ordenados de fecha más cercana, "desc": de fecha más lejana
   const [sortOrder, setSortOrder] = useState("asc");
 
-  useEffect(() => {
-    if (email) {
-      loadUserEvents();
-    }
-  }, [email]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (email) {
+        loadUserEvents();
+      }
+    }, [email])
+  );
+  
 
   const loadUserEvents = async () => {
     if (!email) return;
@@ -50,9 +56,11 @@ export default function Profile() {
     } catch (error) {
       console.error("Error al obtener eventos:", error);
     } finally {
-      setLoading(false);
+      // Añade un pequeño retraso antes de ocultar el spinner
+      setTimeout(() => setLoading(false), 500); // 500ms es ideal
     }
   };
+  
 
   const handleEditEvent = (event) => {
     navigation.navigate("EditEvent", { event });
@@ -193,18 +201,18 @@ export default function Profile() {
         />
         {/* Tarjeta con datos del usuario */}
         <View style={styles.infoCard}>
-          <View style={styles.infoRow}>
+          {/*<View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Username:</Text>
             <Text style={styles.infoValue}>{user?.username || "N/A"}</Text>
-          </View>
+          </View>*/}
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Email:</Text>
-            <Text style={styles.infoValue}>{user?.email || "N/A"}</Text>
+            <Text style={styles.infoValue}>{email || "N/A"}</Text>
           </View>
-          <View style={styles.infoRow}>
+       {/*}   <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Edad:</Text>
             <Text style={styles.infoValue}>{user?.age || "N/A"}</Text>
-          </View>
+          </View>*/}
         </View>
 
         {/* Encabezado de eventos en una sola fila */}
@@ -220,15 +228,19 @@ export default function Profile() {
           </View>
         </View>
 
-        {loading ? (
-          <ActivityIndicator size="large" color="#007bff" />
-        ) : sortedEvents.length > 0 ? (
-          <FlatList
-            data={sortedEvents}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={renderEvent}
-            contentContainerStyle={styles.eventsList}
-          />
+        {loading && events.length === 0 ? (
+  <ActivityIndicator size="large" color="#007bff" />
+) : 
+ sortedEvents.length > 0 ? (
+<FlatList
+  data={sortedEvents}
+  keyExtractor={(item) => item.id.toString()}
+  renderItem={renderEvent}
+  contentContainerStyle={styles.eventsList}
+  refreshing={loading}
+  onRefresh={loadUserEvents}
+/>
+
         ) : (
           <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
         )}
