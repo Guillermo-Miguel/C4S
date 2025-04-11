@@ -295,7 +295,7 @@ export default function HomeScreen({ navigation }) {
           onPress={() => setIsOrderVisible(true)}
         >
           <MaterialIcons name="sort" size={20} color="#fff" />
-          <Text style={styles.optionText}>Relevancia</Text>
+          <Text style={styles.optionText}>Ordenar</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.resultsCounterContainer}>
