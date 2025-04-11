@@ -275,8 +275,8 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                 containerStyle={{ alignSelf: "center" }}
               />
               <View style={styles.priceRangeLabels}>
-                <Text style={styles.priceLabel}>${filters.minPrice || 0}</Text>
-                <Text style={styles.priceLabel}>${filters.maxPrice || 100}</Text>
+                <Text style={styles.priceLabel}>€{filters.minPrice || 0}</Text>
+                <Text style={styles.priceLabel}>€{filters.maxPrice || 100}</Text>
               </View>
             </View>
           </ScrollView>
