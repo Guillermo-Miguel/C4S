@@ -17,12 +17,16 @@ import { UserContext } from "../../screens/UserContext";
 import { useToast } from "react-native-toast-notifications";
 import { loginUser, version } from "../../API/API";
 import { Video } from "expo-av";
+import { Ionicons } from "@expo/vector-icons";
+
 
 export default function LoginScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const toast = useToast();
+  const [showPassword, setShowPassword] = useState(false);
+
 
   // Animación para el botón "Unirme al club"
   const animatedButton = useRef(new Animated.Value(0)).current;
@@ -182,14 +186,25 @@ export default function LoginScreen({ navigation }) {
             value={email}
             onChangeText={setEmail}
           />
-          <TextInput
-            placeholder="Contraseña"
-            placeholderTextColor="#ccc"
-            style={styles.input}
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+<View style={styles.passwordContainer}>
+  <TextInput
+    placeholder="Contraseña"
+    placeholderTextColor="#ccc"
+    style={styles.passwordInput}
+    secureTextEntry={!showPassword}
+    value={password}
+    onChangeText={setPassword}
+  />
+  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
+    <Ionicons
+      name={showPassword ? "eye-off" : "eye"}
+      size={22}
+      color="#ccc"
+    />
+  </TouchableOpacity>
+</View>
+
+
           <View style={styles.switchContainer}>
             <Text style={styles.switchLabel}>Recordar usuario</Text>
             <Switch
@@ -356,4 +371,23 @@ const styles = StyleSheet.create({
     color: "rgb(226, 226, 226)",
     fontSize: 14,
   },
+
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.62)",
+    borderRadius: 15,
+    marginBottom: 15,
+    paddingHorizontal: 10,
+  },
+  passwordInput: {
+    flex: 1,
+    height: 50,
+    color: "#fff",
+    paddingHorizontal: 10,
+  },
+  eyeButton: {
+    padding: 10,
+  }
+  
 });
