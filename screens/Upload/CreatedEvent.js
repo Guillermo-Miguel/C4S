@@ -18,26 +18,32 @@ import { FontAwesome } from "@expo/vector-icons";
 import { createEvent } from "../../API/API"; // Importa la función de la API
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import RequiredLogin from "../../components/RequiredLogin";
-
+import EventCreatedSuccess from "../../components/EventCreatedSuccess";
 import { BlurView } from "expo-blur";
 
+const initialFormData = {
+  title: "",
+  description: "",
+  image: null,
+  website: "",
+  instagram: "",
+  eventDate: new Date(),
+  province: "Andalucía",
+  style: "Race",
+  coordinates: "",
+  startTime: "",
+  endTime: "",
+  price: "",
+  priceUrl: "",
+  user: "",
+};
+
+
+
 export default function CreatedEvent({ navigation }) {
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    image: null,
-    website: "",
-    instagram: "",
-    eventDate: new Date(),
-    province: "Andalucía",
-    style: "Race",
-    coordinates: "",
-    startTime: "",
-    endTime: "",
-    price: "",
-    priceUrl: "",
-    user: "",
-  });
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
+
 
   // Cargar el correo electrónico del usuario desde AsyncStorage
   useEffect(() => {
@@ -102,7 +108,26 @@ export default function CreatedEvent({ navigation }) {
       };
 
       await createEvent(payload);
-      Alert.alert("Éxito", "Evento creado con éxito.");
+
+// Muestra la animación de éxito
+setShowSuccess(true);
+
+// Limpiar el formulario y estados relacionados
+setFormData((prev) => ({
+  ...initialFormData,
+  user: prev.user, // Conservamos el correo del usuario
+}));
+setStartDate(null);
+setEndDate(null);
+setSelectedDates({});
+setIsRange(false);
+
+// Oculta la animación después de 3s
+setTimeout(() => {
+  setShowSuccess(false);
+}, 3000);
+
+
     } catch (error) {
       console.error("Error al enviar los datos:", error);
       if (error.response) {
@@ -484,6 +509,7 @@ export default function CreatedEvent({ navigation }) {
     <RequiredLogin onGoHome={handleGoHome} />
   </BlurView>
 )}
+{showSuccess && <EventCreatedSuccess />}
 
     </SafeAreaView>
   );
