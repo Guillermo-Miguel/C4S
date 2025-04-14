@@ -262,3 +262,35 @@ export const fetchUnverifiedEvents = async () => {
   }
 };
 
+
+// Obtener Logros del usuario
+
+export const getUserAchievements = async (email) => {
+  const response = await fetch(`${API_URL}/user/logros?email=${email}`);
+  if (!response.ok) throw new Error("No se pudieron cargar los logros");
+  return await response.json(); // Debería devolver un objeto tipo { logro1: true, logro2: false, ... }
+};
+
+// Actualizar logro
+
+export const updateUserAchievements = async (email, updates) => {
+  try {
+    const payload = {
+      email,
+      ...updates, // Ej: { logro1: true }
+    };
+
+    const response = await axios.post(`${API_URL}/user/update-logros`, payload, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Error actualizando logros:", error.response?.data || error.message);
+    throw error;
+  }
+};
+
+

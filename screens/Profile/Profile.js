@@ -209,6 +209,19 @@ export default function Profile() {
             <Text style={styles.infoLabel}>Email:</Text>
             <Text style={styles.infoValue}>{email || "N/A"}</Text>
           </View>
+          <TouchableOpacity
+  style={{
+    backgroundColor: "#007bff",
+    padding: 10,
+    borderRadius: 10,
+    marginBottom: 20,
+    alignItems: "center",
+  }}
+  onPress={() => navigation.navigate("Achievements")}
+>
+  <Text style={{ color: "#fff", fontSize: 16, fontWeight: "bold" }}>Logros</Text>
+</TouchableOpacity>
+
        {/*}   <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Edad:</Text>
             <Text style={styles.infoValue}>{user?.age || "N/A"}</Text>

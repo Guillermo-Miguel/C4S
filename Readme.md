@@ -14,3 +14,17 @@ const loadUserData = async () => {
 Color Amarillo #FFCC00
 Color Morado  #a600ff
 Sombra Morado #7600b5
+
+
+Para actualizar logros:
+
+🧪 Ejemplo de uso en frontend
+
+await updateUserAchievements("juanito@gmail.com", { logro1: true });
+
+O múltiples:
+
+await updateUserAchievements("juanito@gmail.com", {
+  logro1: true,
+  logro3: true
+});

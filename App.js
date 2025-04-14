@@ -34,6 +34,7 @@ import * as Notifications from 'expo-notifications';
 import TutorialModal from "./components/TutorialModal";
 import { API_URL } from "./API/API";
 import {ForgotPasswordScreen} from "./screens/Login/UpdatePassword";
+import AchievementsScreen from "./screens/Achievements/AchievementsScreen";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -223,6 +224,7 @@ export default function App() {
             <Stack.Screen name="EditEvent" component={EditEvent} />
             <Stack.Screen name="Tutorial" component={TutorialModal}/>
             <Stack.Screen name="UpdatePassword" component={ForgotPasswordScreen}/>
+            <Stack.Screen name="Achievements" component={AchievementsScreen}/>
 
 
           </Stack.Navigator>

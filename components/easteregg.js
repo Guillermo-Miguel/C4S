@@ -1,11 +1,16 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useContext } from "react";
 import { View, TouchableOpacity, Text, StyleSheet, Animated } from "react-native";
 import LottieView from "lottie-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
+import { UserContext } from "../screens/UserContext"; // Ajusta la ruta si es diferente
+import { updateUserAchievements } from "../API/API"; // Asegúrate que esté exportado correctamente
+
+
 export const EasterEggOverlay = ({ onClose }) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.8)).current;
+  const user = useContext(UserContext);
 
   useEffect(() => {
     Animated.parallel([
@@ -40,14 +45,25 @@ export const EasterEggOverlay = ({ onClose }) => {
         <Text style={styles.easterEggMessage}>
           Has descubierto un secreto oculto en la aplicación. ¡Felicidades! Aquí tienes más información sobre esta función especial que te premia por tu curiosidad.
         </Text>
-        <TouchableOpacity onPress={onClose} style={styles.backButton}>
-          <LinearGradient
-            colors={["#a18cd1", "#fbc2eb"]}
-            style={styles.buttonGradient}
-          >
-            <Text style={styles.backButtonText}>Obtener premio</Text>
-          </LinearGradient>
-        </TouchableOpacity>
+        <TouchableOpacity
+  onPress={async () => {
+    try {
+      await updateUserAchievements(user.email, { logro1: true });
+      onClose();
+    } catch (error) {
+      console.error("Error al actualizar logro1:", error);
+    }
+  }}
+  style={styles.backButton}
+>
+  <LinearGradient
+    colors={["#a18cd1", "#fbc2eb"]}
+    style={styles.buttonGradient}
+  >
+    <Text style={styles.backButtonText}>Obtener premio</Text>
+  </LinearGradient>
+</TouchableOpacity>
+
       </View>
     </Animated.View>
   );

@@ -3,8 +3,9 @@ import React, { useState } from "react";
 import { View, TextInput, TouchableOpacity, Text } from "react-native";
 import styles from "../../../styles";
 import { useToast } from "react-native-toast-notifications";
+import { API_URL } from "../../../API/API";
 
-const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
+
 const REGISTER_ENDPOINT = "/auth/register-user";
 
 export default function VerifyEmailScreen({ route, navigation }) {
@@ -15,38 +16,39 @@ export default function VerifyEmailScreen({ route, navigation }) {
   const handleVerify = async () => {
     if (inputCode === verificationCode) {
       try {
-        // Formatea los roles para enviarlos en el formato esperado
-        const formattedRoles = roles && roles.length > 0 ? roles.map(role => role.toLowerCase()) : ["usuario"];
-        
+        const formattedRoles = roles && roles.length > 0 ? roles : ["ROLE_USUARIO"];
+  
         const payload = {
-          username: email, // Asigna el email como username
+          username: email,
           email: email,
           password: password,
-          roles: formattedRoles, // Enviar roles en formato compatible
+          roles: formattedRoles,
         };
-        
+  
         console.log("Payload enviado:", payload);
-        
-        const response = await axios.post(`${API_URL}${REGISTER_ENDPOINT}`, payload);
+  
+        const response = await axios.post(`${API_URL}${REGISTER_ENDPOINT}`, payload, {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+  
         console.log(response);
         toast.show("Registro exitoso", {
           type: "success",
           placement: "top",
           duration: 3000,
         });
-
-        // Navega a la pantalla de inicio de sesión
+  
         navigation.navigate("Login");
+  
       } catch (error) {
-        console.error("Error al registrar:", error);
-        toast.show(
-          "Error al completar el registro",
-          {
-            type: "danger",
-            placement: "top",
-            duration: 3000,
-          }
-        );
+        console.error("Error al registrar:", error.response?.data || error.message);
+        toast.show("Error al completar el registro", {
+          type: "danger",
+          placement: "top",
+          duration: 3000,
+        });
       }
     } else {
       toast.show("El código ingresado es incorrecto.", {
@@ -56,6 +58,7 @@ export default function VerifyEmailScreen({ route, navigation }) {
       });
     }
   };
+  
 
   const handleResend = () => {
     const newCode = Math.floor(100000 + Math.random() * 900000).toString();
