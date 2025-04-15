@@ -1,4 +1,5 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useRef, useEffect } from "react";
+
 import {
   SafeAreaView,
   View,
@@ -9,6 +10,9 @@ import {
   FlatList,
   TouchableOpacity,
   Alert,
+  Animated, 
+  Easing,
+
 } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
 import LottieView from "lottie-react-native";
@@ -21,11 +25,14 @@ import RequiredLogin from "../../components/RequiredLogin";
 import { useFocusEffect } from "@react-navigation/native";
 
 
+
 const handleGoHome = () => {
   if (navigation) {
     navigation.navigate("Login"); // Ajusta la ruta según tu navegación
   }
 };
+
+
 
 export default function Profile() {
   const user = useContext(UserContext);
@@ -37,6 +44,34 @@ export default function Profile() {
   const [loading, setLoading] = useState(false);
   // "asc": eventos ordenados de fecha más cercana, "desc": de fecha más lejana
   const [sortOrder, setSortOrder] = useState("asc");
+
+    // 👇 AQUÍ va la animación del glow
+    const glowAnim = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(glowAnim, {
+            toValue: 1,
+            duration: 5500,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: false,
+          }),
+          Animated.timing(glowAnim, {
+            toValue: 0,
+            duration: 5500,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: false,
+          }),
+        ])
+      ).start();
+    }, []);
+    
+  
+    const interpolatedGlowColor = glowAnim.interpolate({
+      inputRange: [0, 0.5, 1],
+      outputRange: ["#ffcc00", "#ff33cc", "#00ffff"],
+    });
 
   useFocusEffect(
     React.useCallback(() => {
@@ -209,18 +244,41 @@ export default function Profile() {
             <Text style={styles.infoLabel}>Email:</Text>
             <Text style={styles.infoValue}>{email || "N/A"}</Text>
           </View>
-          <TouchableOpacity
-  style={{
-    backgroundColor: "#007bff",
-    padding: 10,
-    borderRadius: 10,
-    marginBottom: 20,
-    alignItems: "center",
-  }}
-  onPress={() => navigation.navigate("Achievements")}
+          <Animated.View
+  style={[
+    styles.achievementButtonWrapper,
+    { shadowColor: interpolatedGlowColor, borderColor: interpolatedGlowColor },
+  ]}
 >
-  <Text style={{ color: "#fff", fontSize: 16, fontWeight: "bold" }}>Logros</Text>
-</TouchableOpacity>
+  <TouchableOpacity
+    onPress={() => navigation.navigate("Achievements")}
+    activeOpacity={0.9}
+    style={styles.achievementButton}
+  >
+    <View style={styles.buttonContent}>
+      <LottieView
+        source={require("../../assets/animations/trophy.json")}
+        autoPlay
+        loop
+        style={styles.sideLottie}
+      />
+
+      <View style={styles.textWrapper}>
+        <Text style={styles.achievementButtonText}>Logros</Text>
+      </View>
+
+      <LottieView
+        source={require("../../assets/animations/trophy.json")}
+        autoPlay
+        loop
+        style={styles.sideLottie}
+      />
+    </View>
+  </TouchableOpacity>
+</Animated.View>
+
+
+
 
        {/*}   <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Edad:</Text>
@@ -401,4 +459,71 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
   },
+
+  achievementButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1e1e1e",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    shadowColor: "#ffcc00",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+    elevation: 6,
+    marginTop: 20,
+    borderWidth: 1,
+    borderColor: "#ffcc00",
+  },
+
+  achievementButtonText: {
+    color: "#ffcc00",
+    fontSize: 20,
+    fontWeight: "bold",
+    textShadowColor: "#000",
+    textShadowOffset: { width: 1, height: 1 },
+    textShadowRadius: 2,
+  },
+  achievementButtonWrapper: {
+  borderWidth: 1.5,
+  borderRadius: 14,
+  padding: 2,
+  marginTop: 20,
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.9,
+  shadowRadius: 10,
+  elevation: 10,
+},
+achievementButton: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#1e1e1e",
+  borderRadius: 12,
+  paddingVertical: 12,
+  paddingHorizontal: 20,
+},
+buttonContent: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  width: "100%",
+},
+
+sideLottie: {
+  width: 40,
+  height: 40,
+  transform: [{ scale: 1.8 }],
+},
+
+textWrapper: {
+  flex: 1,
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+
+  
 });

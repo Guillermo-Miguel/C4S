@@ -6,87 +6,101 @@ import {
   Image,
   ActivityIndicator,
   ScrollView,
+  TouchableWithoutFeedback,
+  Dimensions,
   Modal,
-  TouchableOpacity,
+  Pressable,
 } from "react-native";
 import { UserContext } from "../UserContext";
 import { getUserAchievements } from "../../API/API";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as Animatable from "react-native-animatable";
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const achievementsData = [
   {
     id: "logro6",
-    title: "Coche Roto",
+    title: "Organizador Pro",
     rarity: "bronze",
-    description: "Tu coche no aguantó la carrera... ¡gajes del oficio!",
+    description: "¡Has realizado más de 10 eventos! Esto ya es una agenda seria.",
     imageColor: require("../../assets/achievements/broken.png"),
     imageBW: require("../../assets/achievements/broken_bw.png"),
   },
   {
     id: "logro3",
-    title: "Bandera Negra",
+    title: "Charla Callejera",
     rarity: "bronze",
-    description: "Has cancelado una carrera. Penalización activada.",
+    description: "Has dejado más de 10 comentarios en una publicación. ¡Te gusta opinar, eh!",
     imageColor: require("../../assets/achievements/blackflag.png"),
     imageBW: require("../../assets/achievements/blackflag_bw.png"),
   },
   {
     id: "logro2",
-    title: "5 Carreras",
+    title: "Evento Legendario",
     rarity: "silver",
-    description: "¡Cinco carreras completadas sin perder el control!",
+    description: "¡Tu primer evento ha sido verificado oficialmente! 🔥",
     imageColor: require("../../assets/achievements/race5.png"),
     imageBW: require("../../assets/achievements/race5_bw.png"),
   },
   {
     id: "logro4",
-    title: "Pole Position",
+    title: "Comunidad On Fire",
     rarity: "silver",
-    description: "Primera posición en la parrilla. ¡Arrancas al frente!",
+    description: "Más de 30 comentarios en una sola publicación. ¡Estás rompiendo el muro!",
     imageColor: require("../../assets/achievements/pole.png"),
     imageBW: require("../../assets/achievements/pole_bw.png"),
   },
   {
     id: "logro7",
-    title: "El Garaje Lleno",
+    title: "Verificador Oficial",
     rarity: "silver",
-    description: "Has creado muchos eventos. ¡Tu garaje está a tope!",
+    description: "Has verificado más de 10 eventos. ¡Confían en tu criterio!",
     imageColor: require("../../assets/achievements/garage.png"),
     imageBW: require("../../assets/achievements/garage_bw.png"),
   },
   {
     id: "logro1",
-    title: "Turbo Master",
+    title: "Huevo de Pascua",
     rarity: "gold",
-    description: "Has encontrado el secreto oculto del turbo. 🔥",
+    description: "Has encontrado un turbo secreto... 🤫 ¿Cómo lo hiciste?",
     imageColor: require("../../assets/achievements/turbo.png"),
     imageBW: require("../../assets/achievements/turbo_bw.png"),
   },
   {
     id: "logro5",
-    title: "Drift King",
+    title: "¡Tu Primera Carrera!",
     rarity: "gold",
-    description: "¡Maestro del derrape! Nadie te supera en estilo.",
+    description: "Publicaste tu primer evento. ¡Bienvenido al asfalto!",
     imageColor: require("../../assets/achievements/drift.png"),
     imageBW: require("../../assets/achievements/drift_bw.png"),
   },
   {
     id: "logro8",
-    title: "¡Nitrooo!",
+    title: "Al Volante con Estilo",
     rarity: "gold",
-    description: "Has usado el nitro como un verdadero campeón.",
+    description: "Has compartido un evento con alguien. Compartir siempre queda bien 😎",
     imageColor: require("../../assets/achievements/nitro.png"),
     imageBW: require("../../assets/achievements/nitro_bw.png"),
   },
 ];
 
+
+const rarityOrder = { bronze: 1, silver: 2, gold: 3 };
+
 export default function AchievementsScreen() {
   const user = useContext(UserContext);
   const email = user?.email.trim().toLowerCase();
-
   const [achievements, setAchievements] = useState({});
+  const totalAchievements = achievementsData.length;
+  const unlockedCount = Object.values(achievements).filter(Boolean).length;
+  const [rewardRequested, setRewardRequested] = useState(false);
+
+
+
   const [loading, setLoading] = useState(true);
-  const [selectedAchievement, setSelectedAchievement] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
     if (email) {
@@ -97,7 +111,11 @@ export default function AchievementsScreen() {
     }
   }, [email]);
 
-  const rarityOrder = { bronze: 1, silver: 2, gold: 3 };
+  const openDetail = (item) => {
+    setSelected(item);
+    setModalVisible(true);
+  };
+
   const sortedAchievements = achievementsData.sort(
     (a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]
   );
@@ -105,6 +123,27 @@ export default function AchievementsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>🏁 Logros del Piloto</Text>
+      <Text style={styles.subtitle}>
+  Desbloquea todos los logros y recibirás una recompensa única sorpresa. 🚀
+</Text>
+<Text style={styles.counter}>
+  {unlockedCount} / {totalAchievements} logros desbloqueados
+</Text>
+{unlockedCount === totalAchievements && !rewardRequested && (
+  <Pressable
+    style={styles.rewardButton}
+    onPress={() => {
+      // Aquí puedes hacer una llamada a la API o mostrar un modal, etc.
+      setRewardRequested(true);
+      alert("¡Recompensa solicitada! Nos pondremos en contacto contigo 🚀");
+    }}
+  >
+    <Text style={styles.rewardButtonText}>🎁 Solicitar Recompensa</Text>
+  </Pressable>
+)}
+
+
+
       {loading ? (
         <ActivityIndicator size="large" color="#ff0033" />
       ) : (
@@ -112,49 +151,46 @@ export default function AchievementsScreen() {
           {sortedAchievements.map((item) => {
             const unlocked = achievements[item.id];
             return (
-              <TouchableOpacity
+              <TouchableWithoutFeedback
                 key={item.id}
-                onPress={() =>
-                  unlocked && setSelectedAchievement(item)
-                }
-                style={[
-                  styles.achievementCard,
-                  unlocked && styles[`rarity_${item.rarity}`],
-                  !unlocked && styles.lockedCard,
-                ]}
+                onPress={() => unlocked && openDetail(item)}
               >
-                <Image
-                  source={unlocked ? item.imageColor : item.imageBW}
-                  style={styles.achievementImage}
-                />
-                <Text style={styles.achievementText}>
-                  {unlocked ? item.title : "?????"}
-                </Text>
-              </TouchableOpacity>
+                <Animatable.View
+                  animation="fadeInUp"
+                  duration={600}
+                  style={[styles.achievementCard,
+                    unlocked && styles[`rarity_${item.rarity}`],
+                    !unlocked && styles.lockedCard]}
+                >
+                  <Image
+                    source={unlocked ? item.imageColor : item.imageBW}
+                    style={styles.achievementImage}
+                  />
+                  <Text style={styles.achievementText}>
+                    {unlocked ? item.title : "?????"}
+                  </Text>
+                </Animatable.View>
+              </TouchableWithoutFeedback>
             );
           })}
         </ScrollView>
       )}
 
       <Modal
-        visible={!!selectedAchievement}
+        visible={modalVisible}
         transparent
         animationType="fade"
-        onRequestClose={() => setSelectedAchievement(null)}
+        onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>{selectedAchievement?.title}</Text>
-            <Text style={styles.modalDescription}>
-              {selectedAchievement?.description}
-            </Text>
-            <Text
-              style={styles.modalClose}
-              onPress={() => setSelectedAchievement(null)}
-            >
-              Cerrar
-            </Text>
-          </View>
+          <Animatable.View animation="zoomIn" duration={400} style={styles.modalContent}>
+            <Image source={selected?.imageColor} style={{ width: 150, height: 150, marginBottom: 20 }} />
+            <Text style={{ color: "#fff", fontSize: 24, fontWeight: "bold", marginBottom: 10 }}>{selected?.title}</Text>
+            <Text style={{ color: "#ccc", fontSize: 16, textAlign: "center", paddingHorizontal: 20 }}>{selected?.description}</Text>
+            <Pressable onPress={() => setModalVisible(false)}>
+              <Text style={{ marginTop: 30, color: "#ff0033", fontWeight: "bold", fontSize: 16 }}>Cerrar</Text>
+            </Pressable>
+          </Animatable.View>
         </View>
       </Modal>
     </SafeAreaView>
@@ -244,24 +280,41 @@ const styles = StyleSheet.create({
     borderColor: "#ff0033",
     borderWidth: 1,
     width: "80%",
+    alignItems: "center",
   },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 10,
+  subtitle: {
+    fontSize: 14,
+    color: "#bbb",
     textAlign: "center",
+    marginBottom: 15,
+    paddingHorizontal: 10,
+    fontStyle: "italic",
   },
-  modalDescription: {
+  counter: {
     fontSize: 16,
-    color: "#ccc",
+    color: "#ffcc00",
     textAlign: "center",
+    fontWeight: "bold",
     marginBottom: 20,
   },
-  modalClose: {
-    color: "#ff0033",
-    fontWeight: "bold",
-    textAlign: "center",
-    fontSize: 16,
+  rewardButton: {
+    backgroundColor: "#00cc66",
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: "center",
+    marginBottom: 20,
+    alignSelf: "center",
+    shadowColor: "#00ff99",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 8,
   },
+  rewardButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  
 });

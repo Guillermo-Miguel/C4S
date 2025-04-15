@@ -43,7 +43,7 @@ export const EasterEggOverlay = ({ onClose }) => {
           style={styles.lottieAnimation}
         />
         <Text style={styles.easterEggMessage}>
-          Has descubierto un secreto oculto en la aplicación. ¡Felicidades! Aquí tienes más información sobre esta función especial que te premia por tu curiosidad.
+          Has descubierto un secreto oculto en la aplicación. ¡Felicidades! Ya tienes un logro desbloqueado que te premia por tu curiosidad.
         </Text>
         <TouchableOpacity
   onPress={async () => {
