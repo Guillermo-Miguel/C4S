@@ -22,7 +22,7 @@ import EventCreatedSuccess from "../../components/EventCreatedSuccess";
 import { BlurView } from "expo-blur";
 import MapView, { Marker } from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons"; // Ya lo tienes importado
-
+import { simulateInstagramSuggestions } from "../../components/instagram"
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 
 
@@ -57,6 +57,7 @@ const [selectedCoordinates, setSelectedCoordinates] = useState({
 const [isStartTimePickerVisible, setStartTimePickerVisible] = useState(false);
 const [isEndTimePickerVisible, setEndTimePickerVisible] = useState(false);
 const [timeError, setTimeError] = useState("");
+const [suggestions, setSuggestions] = useState([]);
 
 
 
@@ -163,6 +164,9 @@ setTimeout(() => {
   const [selectedDates, setSelectedDates] = useState({});
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [instagramInput, setInstagramInput] = useState('');
+
+
 
   const handleDayPress = (day) => {
     if (isRange) {
@@ -208,13 +212,10 @@ setTimeout(() => {
     return dates;
   };
 
-  const handleInstagramChange = (text) => {
-    const cleanText = text.startsWith("@") ? text.slice(1) : text;
-    setFormData({
-      ...formData,
-      instagram: `https://www.instagram.com/${cleanText}`,
-    });
-  };
+ 
+
+
+  
 
   const confirmMapPicker = () => {
     const formattedCoords =
@@ -361,23 +362,52 @@ const handleConfirmEndTime = (date) => {
         </View>
 
         <View style={styles.inputContainer}>
-  <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
-    <FontAwesome name="instagram" size={18} color="#E1306C" style={{ marginRight: 8 }} />
-    <Text style={[styles.label, { paddingTop: 8 }]}>Instagram</Text>
-  </View>
+  <Text style={styles.label}>Instagram</Text>
   <Text style={styles.Sublabel}>
     Podrás introducir tu Instagram para que interactúen con tus redes sociales.
   </Text>
-  <TextInput
-    style={styles.input}
-    placeholder="@ejemplo"
-    value={`@${formData.instagram.replace(
-      "https://www.instagram.com/",
-      ""
-    )}`}
-    onChangeText={handleInstagramChange}
-  />
+
+  <View style={styles.instagramRow}>
+    <FontAwesome name="instagram" size={20} color="#000" style={{ marginRight: 10 }} />
+    <TextInput
+      style={styles.instagramInput}
+      placeholder="@ejemplo"
+      placeholderTextColor="#999"
+      value={instagramInput}
+      onChangeText={(text) => {
+        const cleanText = text.startsWith("@") ? text.slice(1) : text;
+        setInstagramInput(text);
+        setSuggestions(simulateInstagramSuggestions(cleanText));
+        setFormData({
+          ...formData,
+          instagram: `https://www.instagram.com/${cleanText}`
+        });
+      }}
+    />
+  </View>
+
+  {suggestions.length > 0 && (
+    <View style={styles.suggestionsContainer}>
+      {suggestions.map((suggestion, index) => (
+        <TouchableOpacity
+          key={index}
+          style={styles.suggestionItem}
+          onPress={() => {
+            setInstagramInput(`@${suggestion}`);
+            setSuggestions([]);
+            setFormData({
+              ...formData,
+              instagram: `https://www.instagram.com/${suggestion}`
+            });
+          }}
+        >
+          <Text style={styles.suggestionText}>@{suggestion}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  )}
 </View>
+
 
 
         {/* Selector de Fecha */}
@@ -838,14 +868,44 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 10,
   },
-  inputWithIcon: {
+
+  instagramRow: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "white",
     borderRadius: 8,
-    paddingHorizontal: 10,
     borderWidth: 1,
     borderColor: "#ccc",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  
+  instagramInput: {
+    flex: 1,
+    fontSize: 16,
+    color: "#000",
+  },
+  
+  
+  suggestionsContainer: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 8,
+    marginTop: 4,
+    marginBottom: 8, // <-- Esto
+    borderWidth: 1,
+    borderColor: "#ccc",
+  },
+  
+  
+  suggestionItem: {
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  
+  suggestionText: {
+    color: "#333",
+    fontSize: 16,
   },
   
 
