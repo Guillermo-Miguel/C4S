@@ -15,13 +15,13 @@ import {
 import { Picker } from "@react-native-picker/picker";
 import * as ImagePicker from "expo-image-picker";
 import { Calendar } from "react-native-calendars";
-import { FontAwesome } from "@expo/vector-icons";
 import { createEvent } from "../../API/API"; // Importa la función de la API
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import RequiredLogin from "../../components/RequiredLogin";
 import EventCreatedSuccess from "../../components/EventCreatedSuccess";
 import { BlurView } from "expo-blur";
 import MapView, { Marker } from "react-native-maps";
+import { FontAwesome } from "@expo/vector-icons"; // Ya lo tienes importado
 
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 
@@ -361,21 +361,24 @@ const handleConfirmEndTime = (date) => {
         </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Instagram</Text>
-          <Text style={styles.Sublabel}>
-            Podrás introducir tu Instagram para que interactúen con tus redes
-            sociales.
-          </Text>
-          <TextInput
-            style={styles.input}
-            placeholder="@ejemplo"
-            value={`@${formData.instagram.replace(
-              "https://www.instagram.com/",
-              ""
-            )}`}
-            onChangeText={handleInstagramChange}
-          />
-        </View>
+  <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
+    <FontAwesome name="instagram" size={18} color="#E1306C" style={{ marginRight: 8 }} />
+    <Text style={[styles.label, { paddingTop: 8 }]}>Instagram</Text>
+  </View>
+  <Text style={styles.Sublabel}>
+    Podrás introducir tu Instagram para que interactúen con tus redes sociales.
+  </Text>
+  <TextInput
+    style={styles.input}
+    placeholder="@ejemplo"
+    value={`@${formData.instagram.replace(
+      "https://www.instagram.com/",
+      ""
+    )}`}
+    onChangeText={handleInstagramChange}
+  />
+</View>
+
 
         {/* Selector de Fecha */}
         <View style={styles.inputContainer}>
@@ -476,17 +479,43 @@ const handleConfirmEndTime = (date) => {
           </View>
         </View>
 
-        <View style={styles.inputContainer}>
-  <Text style={styles.label}>Coordenadas</Text>
+      
+
+
+  <View style={styles.inputContainer}>
+  <Text style={styles.label}>Ubicación del evento</Text>
+
+  {formData.coordinates !== "" && (
+    <MapView
+      style={styles.miniMap}
+      region={{
+        latitude: parseFloat(formData.coordinates.split(",")[0]),
+        longitude: parseFloat(formData.coordinates.split(",")[1]),
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      }}
+      pointerEvents="none" // Para que no sea interactivo
+    >
+      <Marker
+        coordinate={{
+          latitude: parseFloat(formData.coordinates.split(",")[0]),
+          longitude: parseFloat(formData.coordinates.split(",")[1]),
+        }}
+      />
+    </MapView>
+  )}
+
   <TouchableOpacity
     style={styles.input}
     onPress={() => setMapPickerVisible(true)}
   >
-    <Text>
-      {formData.coordinates ? formData.coordinates : "Seleccionar en mapa"}
+    <Text style={{ textAlign: "center"}}>
+      {formData.coordinates ? formData.coordinates : "Seleccionar en mapa 🗺️"}
     </Text>
   </TouchableOpacity>
 </View>
+
+
 
 
 <View style={styles.inputContainer}>
@@ -803,4 +832,24 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
   },
+  miniMap: {
+    width: "100%",
+    height: 150,
+    borderRadius: 8,
+    marginBottom: 10,
+  },
+  inputWithIcon: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: "#ccc",
+  },
+  
+
+  
+
+  
 });
