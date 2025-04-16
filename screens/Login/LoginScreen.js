@@ -145,7 +145,7 @@ export default function LoginScreen({ navigation }) {
             } catch (error) {
               console.error("Error al limpiar AsyncStorage:", error);
             }
-            setEmail("invitado");
+            setEmail("invitado".trim().toLowerCase());
             const guestData = { email: "invitado" };
             await AsyncStorage.setItem("userData", JSON.stringify(guestData));
             navigation.navigate("Main");
@@ -184,13 +184,15 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.formContainerLogin}>
           <Text style={styles.title}>Inicia Sesión</Text>
           <TextInput
-            placeholder="Correo electrónico"
-            placeholderTextColor="#ccc"
-            style={styles.input}
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
+  placeholder="Correo electrónico"
+  placeholderTextColor="#ccc"
+  style={styles.input}
+  keyboardType="email-address"
+  autoCapitalize="none"
+  value={email}
+  onChangeText={(text) => setEmail(text.trim().toLowerCase())}
+/>
+
 <View style={styles.passwordContainer}>
   <TextInput
     placeholder="Contraseña"
