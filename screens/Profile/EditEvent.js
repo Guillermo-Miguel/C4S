@@ -550,6 +550,7 @@ export default function EditEvent({ route, navigation }) {
         locale="es"
         cancelTextIOS="Cancelar"
         confirmTextIOS="Confirmar"
+        
       />
 
       {/* TimePicker Modal para hora de inicio */}
@@ -569,6 +570,7 @@ export default function EditEvent({ route, navigation }) {
         locale="es"
         cancelTextIOS="Cancelar"
         confirmTextIOS="Confirmar"
+        pickerContainerStyleIOS={{ justifyContent: 'center', alignItems: 'center' }}
       />
 
       {/* TimePicker Modal para hora de fin */}
@@ -588,6 +590,7 @@ export default function EditEvent({ route, navigation }) {
         locale="es"
         cancelTextIOS="Cancelar"
         confirmTextIOS="Confirmar"
+        pickerContainerStyleIOS={{ justifyContent: 'center', alignItems: 'center' }}
       />
 
       {/* Modal para el Picker de provincias */}

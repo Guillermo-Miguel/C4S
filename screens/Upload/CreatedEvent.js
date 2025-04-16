@@ -10,6 +10,7 @@ import {
   Alert,
   TextInput,
   Switch,
+  Modal
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import * as ImagePicker from "expo-image-picker";
@@ -20,6 +21,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import RequiredLogin from "../../components/RequiredLogin";
 import EventCreatedSuccess from "../../components/EventCreatedSuccess";
 import { BlurView } from "expo-blur";
+import MapView, { Marker } from "react-native-maps";
+
+import DateTimePickerModal from "react-native-modal-datetime-picker";
+
+
 
 const initialFormData = {
   title: "",
@@ -43,6 +49,15 @@ const initialFormData = {
 export default function CreatedEvent({ navigation }) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
+  const [isMapPickerVisible, setMapPickerVisible] = useState(false);
+const [selectedCoordinates, setSelectedCoordinates] = useState({
+  latitude: 37.1472041,
+  longitude: -3.6762022,
+});
+const [isStartTimePickerVisible, setStartTimePickerVisible] = useState(false);
+const [isEndTimePickerVisible, setEndTimePickerVisible] = useState(false);
+const [timeError, setTimeError] = useState("");
+
 
 
   // Cargar el correo electrónico del usuario desde AsyncStorage
@@ -201,6 +216,16 @@ setTimeout(() => {
     });
   };
 
+  const confirmMapPicker = () => {
+    const formattedCoords =
+      selectedCoordinates.latitude.toFixed(7) +
+      ", " +
+      selectedCoordinates.longitude.toFixed(7);
+    setFormData({ ...formData, coordinates: formattedCoords });
+    setMapPickerVisible(false);
+  };
+  
+
   const handleImageUpload = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -213,6 +238,47 @@ setTimeout(() => {
       setFormData({ ...formData, image: result.assets[0].uri });
     }
   };
+
+ 
+
+
+
+
+const handleConfirmStartTime = (date) => {
+  const formattedTime =
+    date.getHours().toString().padStart(2, "0") +
+    ":" +
+    date.getMinutes().toString().padStart(2, "0");
+  setFormData({ ...formData, startTime: formattedTime });
+  setStartTimePickerVisible(false);
+};
+
+const handleConfirmEndTime = (date) => {
+  const formattedTime =
+    date.getHours().toString().padStart(2, "0") +
+    ":" +
+    date.getMinutes().toString().padStart(2, "0");
+
+  if (formData.startTime) {
+    const [startH, startM] = formData.startTime.split(":").map(Number);
+    const totalStart = startH * 60 + startM;
+    const endH = date.getHours();
+    const endM = date.getMinutes();
+    const totalEnd = endH * 60 + endM;
+    if (totalEnd < totalStart) {
+      setTimeError("La hora de fin no puede ser antes que la de inicio");
+      setTimeout(() => setTimeError(""), 2000);
+      setEndTimePickerVisible(false);
+      return;
+    }
+  }
+
+  setFormData({ ...formData, endTime: formattedTime });
+  setEndTimePickerVisible(false);
+};
+
+
+
 
   return (
     <SafeAreaView style={styles.safeContainer}>
@@ -411,43 +477,41 @@ setTimeout(() => {
         </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Coordenadas</Text>
-          <Text style={styles.Sublabel}>
-            Introduce las coordenadas exactas para que los drivers puedan llegar.
-          </Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Latitud, Longitud"
-            value={formData.coordinates}
-            onChangeText={(text) =>
-              setFormData({ ...formData, coordinates: text })
-            }
-          />
-        </View>
+  <Text style={styles.label}>Coordenadas</Text>
+  <TouchableOpacity
+    style={styles.input}
+    onPress={() => setMapPickerVisible(true)}
+  >
+    <Text>
+      {formData.coordinates ? formData.coordinates : "Seleccionar en mapa"}
+    </Text>
+  </TouchableOpacity>
+</View>
 
-        <View style={styles.inputContainer}>
-          <Text style={styles.label}>Hora de Inicio*</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="HH:MM"
-            value={formData.startTime}
-            onChangeText={(text) =>
-              setFormData({ ...formData, startTime: text })
-            }
-          />
-        </View>
 
-        <View style={styles.inputContainer}>
-          <Text style={styles.label}>Hora de Fin*</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="HH:MM"
-            value={formData.endTime}
-            onChangeText={(text) =>
-              setFormData({ ...formData, endTime: text })
-            }
-          />
-        </View>
+<View style={styles.inputContainer}>
+  <Text style={styles.label}>Hora de Inicio*</Text>
+  <TouchableOpacity style={styles.input} onPress={() => setStartTimePickerVisible(true)}>
+  <Text style={{ textAlign: "center", color: "#000",  }}>
+    {formData.startTime || "Seleccionar hora de inicio"}
+  </Text>
+</TouchableOpacity>
+
+</View>
+
+<View style={styles.inputContainer}>
+  <Text style={styles.label}>Hora de Fin*</Text>
+  <TouchableOpacity style={styles.input} onPress={() => setEndTimePickerVisible(true)}>
+  <Text style={{ textAlign: "center", color: "#000" }}>
+    {formData.endTime || "Seleccionar hora de fin"}
+  </Text>
+</TouchableOpacity>
+
+  {timeError !== "" && (
+    <Text style={{ color: "red", marginTop: 5 }}>{timeError}</Text>
+  )}
+</View>
+
 
         <View style={styles.inputContainer}>
           <View style={styles.switchRow}>
@@ -510,6 +574,76 @@ setTimeout(() => {
   </BlurView>
 )}
 {showSuccess && <EventCreatedSuccess />}
+
+<DateTimePickerModal
+  isVisible={isStartTimePickerVisible}
+  mode="time"
+  onConfirm={handleConfirmStartTime}
+  onCancel={() => setStartTimePickerVisible(false)}
+  is24Hour={true}
+  locale="es-ES"
+  textColor="black"
+  cancelTextIOS="Cancelar"
+  confirmTextIOS="Confirmar"
+  pickerContainerStyleIOS={{ justifyContent: 'center', alignItems: 'center' }}
+/>
+
+<DateTimePickerModal
+  isVisible={isEndTimePickerVisible}
+  mode="time"
+  onConfirm={handleConfirmEndTime}
+  onCancel={() => setEndTimePickerVisible(false)}
+  is24Hour={true}
+  locale="es-ES"
+  textColor="black"
+  cancelTextIOS="Cancelar"
+  confirmTextIOS="Confirmar"
+  pickerContainerStyleIOS={{ justifyContent: 'center', alignItems: 'center' }}
+/>
+
+<Modal
+  visible={isMapPickerVisible}
+  transparent
+  animationType="slide"
+  onRequestClose={() => setMapPickerVisible(false)}
+>
+  <View style={{
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.8)",
+  }}>
+    <View style={{
+      width: "90%",
+      height: 400,
+      backgroundColor: "#fff",
+      borderRadius: 10,
+      overflow: "hidden"
+    }}>
+      <MapView
+        style={{ flex: 1 }}
+        initialRegion={{
+          latitude: selectedCoordinates.latitude,
+          longitude: selectedCoordinates.longitude,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+        onPress={(e) => setSelectedCoordinates(e.nativeEvent.coordinate)}
+      >
+        <Marker coordinate={selectedCoordinates} />
+      </MapView>
+      <View style={{ flexDirection: "row", justifyContent: "space-around", padding: 10 }}>
+        <TouchableOpacity onPress={() => setMapPickerVisible(false)}>
+          <Text style={{ color: "#007bff", fontSize: 16 }}>Cancelar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={confirmMapPicker}>
+          <Text style={{ color: "#007bff", fontSize: 16 }}>Confirmar</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
 
     </SafeAreaView>
   );
