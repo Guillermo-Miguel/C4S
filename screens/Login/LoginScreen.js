@@ -15,7 +15,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
 import { useToast } from "react-native-toast-notifications";
-import { loginUser, version } from "../../API/API";
+import { loginUser, version, enviarCorreoSesion } from "../../API/API";
 import { Video } from "expo-av";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -107,7 +107,11 @@ export default function LoginScreen({ navigation }) {
           type: "success",
           placement: "top",
           duration: 3000,
-        });
+        },
+      
+        enviarCorreoSesion(normalizedEmail),
+      
+      );
     
         navigation.navigate("Main");
       } catch (error) {
@@ -122,7 +126,8 @@ export default function LoginScreen({ navigation }) {
         );
       }
     };
-    
+
+
   
 
   // Función para iniciar sesión como invitado

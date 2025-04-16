@@ -77,7 +77,7 @@ export const fetchAllEventsByUser = async (user) => {
 
 
 /**
- * Función para obtener todos los eventos de un usuario
+ * Función para borrar los eventos de un usuario
  * @returns {Promise} - Lista de eventos desde el servidor
  */
 export const deleteEvent = async (id) => {
@@ -293,4 +293,23 @@ export const updateUserAchievements = async (email, updates) => {
   }
 };
 
+// Inicio de sesion
 
+    export const enviarCorreoSesion = async (email) => {
+      try {
+        const response = await fetch(`${API_URL}/email/send-session`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ email }),
+        });
+    
+        const data = await response.text();
+        console.log('Respuesta del servidor:', data);
+      } catch (error) {
+        console.error('Error al enviar el correo de sesión:', error);
+      }
+    };
+    
+    
