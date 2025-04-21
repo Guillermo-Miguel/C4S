@@ -248,7 +248,7 @@ export default function EditEvent({ route, navigation }) {
   const hidePricePicker = () => setPricePickerVisible(false);
   const confirmPrice = () => {
     if (freeEvent) {
-      handleChange("price", "Gratis");
+      handleChange("price", "gratis");
     } else if (customPrice !== "") {
       handleChange("price", customPrice);
     }

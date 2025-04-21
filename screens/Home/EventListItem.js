@@ -64,7 +64,7 @@ export default function EventListItem({ item, navigation }) {
 
   return (
     <View style={styles.listItem}>
-      {item.price.toLowerCase() === "free" && (
+      {item.price.toLowerCase() === "gratis" && (
         <View style={styles.ribbon}>
           <Text style={styles.ribbonText}>¡ENTRADA GRATUITA!</Text>
         </View>

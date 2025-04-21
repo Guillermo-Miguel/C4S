@@ -553,7 +553,7 @@ export default StyleSheet.create({
     color: "white",
     fontWeight: "bold",
     fontSize: 12,
-    transform: [{ rotate: "45deg" }], // Compensa la inclinación del semicírculo
+    transform: [{ rotate: "0deg" }], // Compensa la inclinación del semicírculo
     textAlign: "center",
   },
   emptyContainer: {

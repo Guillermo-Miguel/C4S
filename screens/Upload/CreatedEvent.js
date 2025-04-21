@@ -88,20 +88,24 @@ const [suggestions, setSuggestions] = useState([]);
   };
 
   const handleSubmit = async () => {
+    const isFreeEvent = formData.price === "gratis";
+  
     if (
       !formData.title ||
       !formData.description ||
       !formData.startTime ||
       !formData.endTime ||
-      !formData.price ||
-      !formData.priceUrl ||
-      !formData.user
+      !formData.user ||
+      (!isFreeEvent && (!formData.price || !formData.priceUrl))
     ) {
       Alert.alert("Error", "Por favor completa todos los campos obligatorios.");
       return;
     }
-
-    // Formatear las fechas al formato YYYY-MM-DD
+  
+    // 💡 Si es gratis, la URL de entradas será la misma que la web
+    const finalPriceUrl = isFreeEvent ? formData.website : formData.priceUrl;
+  
+    // Formatear fechas
     let formattedDate = null;
     if (startDate) {
       formattedDate = new Date(startDate).toISOString().split("T")[0];
@@ -112,38 +116,34 @@ const [suggestions, setSuggestions] = useState([]);
       formattedStartDate = new Date(startDate).toISOString().split("T")[0];
       formattedEndDate = new Date(endDate).toISOString().split("T")[0];
     }
-
+  
     try {
       const payload = {
         ...formData,
+        priceUrl: finalPriceUrl, // ✅ Sobrescribimos aquí
         date: isRange
           ? `${formattedStartDate} to ${formattedEndDate}`
           : formattedDate,
         startDate: formattedStartDate,
         endDate: formattedEndDate,
       };
-
+  
       await createEvent(payload);
-
-// Muestra la animación de éxito
-setShowSuccess(true);
-
-// Limpiar el formulario y estados relacionados
-setFormData((prev) => ({
-  ...initialFormData,
-  user: prev.user, // Conservamos el correo del usuario
-}));
-setStartDate(null);
-setEndDate(null);
-setSelectedDates({});
-setIsRange(false);
-
-// Oculta la animación después de 3s
-setTimeout(() => {
-  setShowSuccess(false);
-}, 3000);
-
-
+  
+      // Mostrar éxito y limpiar
+      setShowSuccess(true);
+      setFormData((prev) => ({
+        ...initialFormData,
+        user: prev.user,
+      }));
+      setStartDate(null);
+      setEndDate(null);
+      setSelectedDates({});
+      setIsRange(false);
+  
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 3000);
     } catch (error) {
       console.error("Error al enviar los datos:", error);
       if (error.response) {
@@ -158,6 +158,7 @@ setTimeout(() => {
       }
     }
   };
+  
 
   // Estados para la selección de fecha
   const [isRange, setIsRange] = useState(false);
@@ -576,10 +577,10 @@ const handleConfirmEndTime = (date) => {
           <View style={styles.switchRow}>
             <Text style={styles.label}>¿El evento es gratuito?</Text>
             <Switch
-              value={formData.price === "free"}
+              value={formData.price === "gratis"}
               onValueChange={(isFree) => {
                 if (isFree) {
-                  setFormData({ ...formData, price: "free" });
+                  setFormData({ ...formData, price: "gratis" });
                 } else {
                   setFormData({ ...formData, price: "" });
                 }
@@ -587,11 +588,11 @@ const handleConfirmEndTime = (date) => {
             />
           </View>
           <Text style={styles.dynamicText}>
-            {formData.price === "free"
+            {formData.price === "gratis"
               ? "Sí, es gratuito, no debe completar nada más."
               : "No, tiene precio, por lo que debes indicar la cantidad y la dirección de donde adquirirlas."}
           </Text>
-          {formData.price !== "free" && (
+          {formData.price !== "gratis" && (
             <View style={{ marginTop: 10 }}>
               <Text style={styles.label}>Introduce el precio (€):</Text>
               <TextInput
@@ -607,7 +608,7 @@ const handleConfirmEndTime = (date) => {
           )}
         </View>
 
-        {formData.price !== "free" && (
+        {formData.price !== "gratis" && (
           <View style={styles.inputContainer}>
             <Text style={styles.label}>URL de la entrada*</Text>
             <TextInput

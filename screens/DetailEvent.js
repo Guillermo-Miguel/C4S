@@ -340,7 +340,7 @@ return (
             <View style={styles.sectionContainer}>
               <Text style={styles.sectionTitle}>Entradas</Text>
               <View style={styles.sectionBoxticket}>
-                {item.price.toLowerCase() === "free" ? (
+                {item.price.toLowerCase() === "gratis" ? (
                   <View>
                     <Text style={styles.detailDescriptionticket}>
                       La entrada es gratuita, sujeta a cambios según el organizador del evento.
@@ -365,7 +365,7 @@ return (
                   style={[styles.actionButton, { backgroundColor: "#4CAF50", marginTop: 10 }]}
                 >
                   <FontAwesome5 name="external-link-alt" size={18} color="white" style={{ marginRight: 10 }} />
-                  {item.price.toLowerCase() === "free" ? (
+                  {item.price.toLowerCase() === "gratis" ? (
                     <Text style={styles.actionButtonText}>Ver Más</Text>
                   ) : (
                     <Text style={styles.actionButtonText}>Compra tus entradas</Text>

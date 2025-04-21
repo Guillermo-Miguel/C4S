@@ -136,7 +136,7 @@ export const createEvent = async (eventData) => {
     formData.append("verificated", false); // Valor predeterminado
     formData.append("hour", eventData.startTime);
     formData.append("endHour", eventData.endTime);
-    formData.append("price", eventData.price + "€");
+    formData.append("price", eventData.price);
     formData.append("urlPrice", eventData.priceUrl);
     formData.append("user", eventData.user);
     console.log(formData);
