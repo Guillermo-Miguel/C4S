@@ -131,7 +131,7 @@ export default StyleSheet.create({
     width: "80%", // Ajusta el ancho relativo a la pantalla
     height: 150, // Define una altura fija proporcional
     resizeMode: "contain", // Mantiene las proporciones de la imagen
-    marginTop: 200,
+    marginTop: 180,
     marginBottom: 20, // Espaciado debajo de la imagen
     alignSelf: "center", // Centra la imagen horizontalmente
   },

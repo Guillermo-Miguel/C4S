@@ -15,14 +15,21 @@ export default function RegisterScreen({ navigation }) {
   const [isLoading, setIsLoading] = useState(true); // Controla si está cargando
   const toast = useToast();
   const [emailStatus, setEmailStatus] = useState("idle"); // idle, checking, valid, invalid
-
-useEffect(() => {
+  const [isSending, setIsSending] = useState(false); // NUEVO estado
+  const [passwordStrength, setPasswordStrength] = useState(0); // de 0 a 100
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  
+  
+  
+  useEffect(() => {
   const timer = setTimeout(() => {
     setIsLoading(false);
   }, 1100);
-
+  
   return () => clearTimeout(timer);
 }, []);
+
 
   
   useEffect(() => {
@@ -41,30 +48,30 @@ useEffect(() => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email })
           });
-  
+          
           const result = await res.json();
           setEmailStatus(result.exists ? "invalid" : "valid");
-  
+          
         } catch (error) {
           console.error("Error al verificar email", error);
           setEmailStatus("invalid");
         }
       };
-  
+      
       if (email !== "") {
         checkEmail();
       } else {
         setEmailStatus("idle");
       }
-  
+      
     }, 500); // Espera 500ms después de escribir
-  
+    
     return () => clearTimeout(delayDebounceFn);
   }, [email]);
   
-
+  
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
+  
   const handleRegister = async () => {
     if (!validateEmail(email)) {
       toast.show("Por favor, introduce un correo válido", {
@@ -74,7 +81,7 @@ useEffect(() => {
       });
       return;
     }
-  
+    
     if (password === "" || confirmPassword === "") {
       toast.show("Por favor, introduzca una contraseña", {
         type: "danger",
@@ -83,7 +90,7 @@ useEffect(() => {
       });
       return;
     }
-  
+    
     if (password !== confirmPassword) {
       toast.show("Las contraseñas no coinciden", {
         type: "danger",
@@ -92,32 +99,33 @@ useEffect(() => {
       });
       return;
     }
-  
+    
+    if (emailStatus !== "valid") {
+      toast.show("Correo inválido o ya registrado", {
+        type: "danger",
+        placement: "top",
+        duration: 3000,
+      });
+      return;
+    }
+    
     try {
+      setIsSending(true); // Deshabilita el botón y muestra loading
       
-  
-     
-  
-      if (emailStatus !== "valid") {
-        toast.show("Correo inválido o ya registrado", {
-          type: "danger",
-          placement: "top",
-          duration: 3000,
-        });
-        return;
-      }
-      
-      // Si no existe, continúa con el proceso
       const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
       await sendVerificationEmail(email, verificationCode);
+      
+      setIsSending(false); // Reactiva el botón
+      
       navigation.navigate("VerifyEmail", {
         email,
         verificationCode,
         password,
         roles: ["ROLE_USUARIO"]
       });
-  
+      
     } catch (error) {
+      setIsSending(false); // Reactiva el botón si hay error
       console.error("Error comprobando correo:", error);
       toast.show("Error al comprobar el correo", {
         type: "danger",
@@ -127,7 +135,8 @@ useEffect(() => {
     }
   };
   
-
+  
+  
   const sendVerificationEmail = async (email, code) => {
     try {
       const response = await fetch(`${API_URL}/email/send-code`, {
@@ -139,7 +148,7 @@ useEffect(() => {
         },
         body: JSON.stringify({ email, code })
       });
-  
+      
       if (response.ok) {
         console.log(`Correo enviado a ${email} con código: ${code}`);
         toast.show("Correo enviado", {
@@ -165,11 +174,19 @@ useEffect(() => {
     }
   };
   
-
+  const evaluatePasswordStrength = (pwd) => {
+    let strength = 0;
+    if (pwd.length >= 6) strength += 30;
+    if (/[A-Z]/.test(pwd)) strength += 20;
+    if (/[0-9]/.test(pwd)) strength += 20;
+    if (/[^A-Za-z0-9]/.test(pwd)) strength += 30;
+    return strength;
+  };
+  
   if (isLoading) {
     return <SkeletonLoader />; // Muestra el skeleton loader mientras se carga
   }
-
+  
   return (
     <View style={styles.container}>
       <Image source={mainLogo} style={styles.registerImage} />
@@ -183,8 +200,8 @@ useEffect(() => {
   autoCapitalize="none"
   value={email}
   onChangeText={(text) => setEmail(text.trim().toLowerCase())}
-
 />
+
 
   {emailStatus === "checking" && (
     <ActivityIndicator size="small" color="#999" style={{ position: "absolute", right: 10 }} />
@@ -197,25 +214,141 @@ useEffect(() => {
   )}
 </View>
 
-        <TextInput
-          placeholder="Contraseña"
-          placeholderTextColor="#ccc"
-          style={styles.input}
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-        <TextInput
-          placeholder="Confirmar Contraseña"
-          placeholderTextColor="#ccc"
-          style={styles.input}
-          secureTextEntry
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-        />
-        <TouchableOpacity style={styles.modernButton} onPress={handleRegister}>
-          <Text style={styles.modernButtonText}>Registrarse</Text>
-        </TouchableOpacity>
+{/* Campo de contraseña */}
+{/* Campo contraseña con botón de mostrar */}
+<View style={{ flexDirection: 'row', alignItems: 'center', position: 'relative' }}>
+  <TextInput
+    placeholder="Contraseña"
+    placeholderTextColor="#ccc"
+    style={[styles.input, { flex: 1, paddingRight: 40 }]} // paddingRight para dejar hueco al icono
+    secureTextEntry={!showPassword}
+    value={password}
+    onChangeText={(text) => {
+      setPassword(text);
+      setPasswordStrength(evaluatePasswordStrength(text));
+    }}
+  />
+  <TouchableOpacity
+    onPress={() => setShowPassword(!showPassword)}
+    style={{
+      position: 'absolute',
+      right: 10,
+      top: '50%',
+      transform: [{ translateY: -20 }] // centrado vertical (24px/2)
+    }}
+    
+  >
+    <MaterialIcons name={showPassword ? "visibility-off" : "visibility"} size={24} color="#aaa" />
+  </TouchableOpacity>
+</View>
+
+
+
+
+
+
+
+
+       {/* Campo confirmar contraseña con botón de mostrar */}
+<View style={{ flexDirection: 'row', alignItems: 'center', position: 'relative' }}>
+  <TextInput
+    placeholder="Confirmar Contraseña"
+    placeholderTextColor="#ccc"
+    style={[styles.input, { flex: 1, paddingRight: 40 }]}
+    secureTextEntry={!showConfirmPassword}
+    value={confirmPassword}
+    onChangeText={setConfirmPassword}
+  />
+  <TouchableOpacity
+    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+    style={{
+      position: 'absolute',
+      right: 10,
+      top: '50%',
+      transform: [{ translateY: -20 }] // centrado vertical (24px/2)
+    }}
+    
+  >
+    <MaterialIcons name={showConfirmPassword ? "visibility-off" : "visibility"} size={28} color="#aaa" />
+  </TouchableOpacity>
+</View>
+
+{/* Barra y texto alineados a la izquierda */}
+{password.length > 0 && (
+  <View style={{ alignItems: 'flex-start', width: '100%', marginVertical: 10 }}>
+    {/* Barra contenedor */}
+    <View
+      style={{
+        width: '100%',
+        height: 10,
+        backgroundColor: '#ddd',
+        borderRadius: 5,
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Barra interna */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: `${passwordStrength}%`,
+          backgroundColor:
+            passwordStrength < 30
+              ? 'red'
+              : passwordStrength < 60
+              ? 'orange'
+              : passwordStrength < 80
+              ? 'gold'
+              : 'green',
+        }}
+      />
+    </View>
+
+    {/* Texto de fuerza */}
+    <Text
+      style={{
+        marginTop: 4,
+        fontSize: 12,
+        textAlign: 'left',
+        alignSelf: 'flex-start',
+        color:
+          passwordStrength < 30
+            ? 'red'
+            : passwordStrength < 60
+            ? 'orange'
+            : passwordStrength < 80
+            ? '#b59f00'
+            : 'green',
+      }}
+    >
+      {passwordStrength < 30
+        ? 'Contraseña muy débil'
+        : passwordStrength < 60
+        ? 'Contraseña débil'
+        : passwordStrength < 80
+        ? 'Contraseña aceptable'
+        : 'Contraseña fuerte'}
+    </Text>
+  </View>
+)}
+
+
+
+<TouchableOpacity
+  style={[styles.modernButton, isSending && { opacity: 0.6 }]}
+  onPress={handleRegister}
+  disabled={isSending}
+>
+  {isSending ? (
+    <ActivityIndicator color="#fff" />
+  ) : (
+    <Text style={styles.modernButtonText}>Registrarse</Text>
+  )}
+</TouchableOpacity>
+
       </View>
     </View>
   );
