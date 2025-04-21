@@ -335,8 +335,6 @@ export default function RegisterScreen({ navigation }) {
   </View>
 )}
 
-
-
 <TouchableOpacity
   style={[styles.modernButton, isSending && { opacity: 0.6 }]}
   onPress={handleRegister}

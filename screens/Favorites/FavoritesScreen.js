@@ -13,18 +13,26 @@ export default function FavoritesScreen({ navigation }) {
 
   useEffect(() => {
     if (!email || email === "invitado") return;
+  
     const fetchFavorites = async () => {
       try {
-        const normalizatedEmail = email.trim().toLowerCase();
-        const response = await axios.get(`${API_URL}/evento/getFavEvents/${normalizatedEmail}`);
+        const normalizedEmail = email.trim().toLowerCase();
+        const response = await axios.get(`${API_URL}/evento/getFavEvents/${normalizedEmail}`);
         setFavorites(response.data);
       } catch (error) {
         console.error("Error al obtener los eventos favoritos:", error);
       }
     };
-
+  
+    // Llama al cargar por primera vez
     fetchFavorites();
-  }, [email]);
+  
+    // Y también cuando la pantalla vuelve a estar activa
+    const unsubscribe = navigation.addListener("focus", fetchFavorites);
+  
+    return unsubscribe; // Limpia el listener al desmontar
+  }, [email, navigation]);
+  
 
   return (
     <View style={styles.screenContainerInicio}>

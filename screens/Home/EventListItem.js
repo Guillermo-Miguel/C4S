@@ -43,7 +43,6 @@ export default function EventListItem({ item, navigation }) {
         .then((response) => response.text())
         .then((data) => {
           setIsFavorite(true);
-          Alert.alert("Favorito añadido");
         })
         .catch((error) => {
           console.error("Error al añadir favorito:", error);
@@ -56,7 +55,6 @@ export default function EventListItem({ item, navigation }) {
         .then((response) => response.text())
         .then((data) => {
           setIsFavorite(false);
-          Alert.alert("Favorito eliminado");
         })
         .catch((error) => {
           console.error("Error al eliminar favorito:", error);
