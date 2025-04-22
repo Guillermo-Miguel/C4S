@@ -21,8 +21,8 @@ import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
 import { updateEvent } from "../../API/API";
 import { provinces } from "../listObjets/provinces"; // Provinces externalizadas
-import { styleOptions } from "../listObjets/styles"; // Provinces externalizadas
-import { priceOptions } from "../listObjets/prices"; // Provinces externalizadas
+import { styleOptions } from "../listObjets/styles"; 
+import { priceOptions } from "../listObjets/prices"; 
 import { UserContext } from "../UserContext";
 import ChatsEdit from "../../components/ChatsEdit";
 import styles from "../../styles";
@@ -105,22 +105,38 @@ export default function EditEvent({ route, navigation }) {
   };
 
   const handleSave = async () => {
-
-
     setLoading(true);
     setUpdateStatus(null);
     setError(null);
     progress.setValue(0);
-
+  
     // Simula el progreso hasta el 80%
     Animated.timing(progress, {
       toValue: 80,
       duration: 3000,
       useNativeDriver: false,
     }).start();
-
+  
     try {
-      const success = await updateEvent(event.id, eventData);
+      // Copia segura de los datos del evento
+      const dataToUpdate = { ...eventData };
+  
+      // No enviar imagen si no se ha cambiado
+      if (eventData.image === event.image) {
+        delete dataToUpdate.image;
+      }
+  
+      // Adicionalmente, eliminar si no es una URI válida
+      if (
+        dataToUpdate.image &&
+        !dataToUpdate.image.startsWith("file://") &&
+        !dataToUpdate.image.startsWith("http") &&
+        !dataToUpdate.image.startsWith("data:image")
+      ) {
+        delete dataToUpdate.image;
+      }
+  
+      const success = await updateEvent(event.id, dataToUpdate);
       if (success) {
         Animated.timing(progress, {
           toValue: 100,
@@ -152,6 +168,7 @@ export default function EditEvent({ route, navigation }) {
       });
     }
   };
+  
 
   const openModal = (field) => {
     setCurrentField(field);
