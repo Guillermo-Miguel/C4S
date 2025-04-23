@@ -95,8 +95,9 @@ export default function DetailEvent({ route }) {
 
   // Función para agregar el evento al calendario
   const addToCalendar = async () => {
+    const url = `https://www.google.com/maps?q=${latitude},${longitude}`;
     try {
-      if (!item.date || !item.hour || !item.EndHour) {
+      if (!item.date || !item.hour || !item.endHour) {
         Alert.alert(
           "Error",
           "Faltan datos necesarios para agregar el evento al calendario. Revisa la fecha y horas del evento."
@@ -122,9 +123,21 @@ export default function DetailEvent({ route }) {
         Alert.alert("Error", "No se encontró un calendario editable.");
         return;
       }
-
+  
+      
+      if (
+        typeof item.hour !== "string" ||
+        typeof item.endHour !== "string" ||
+        !item.hour.includes(":") ||
+        !item.endHour.includes(":")
+      ) {
+        Alert.alert("Error", "Las horas no están en el formato correcto (HH:MM).");
+        return;
+      }
+      
       const [startHour, startMinute] = item.hour.split(":").map(Number);
-      const [endHour, endMinute] = item.EndHour.split(":").map(Number);
+      const [endHour, endMinute] = item.endHour.split(":").map(Number);
+      
 
       const startDateObj = new Date(item.date);
       startDateObj.setHours(startHour, startMinute, 0, 0);
@@ -132,14 +145,20 @@ export default function DetailEvent({ route }) {
       const endDateObj = new Date(item.date);
       endDateObj.setHours(endHour, endMinute, 0, 0);
 
-      await Calendar.createEventAsync(defaultCalendar.id, {
-        title: item.title,
-        startDate: startDateObj,
-        endDate: endDateObj,
-        location: item.site,
-        notes: item.description + "\n\nEvento creado con Live4Speed",
-        timeZone: "GMT",
-      });
+
+await Calendar.createEventAsync(defaultCalendar.id, {
+  title: item.title,
+  startDate: startDateObj,
+  endDate: endDateObj,
+  location: item.site,
+  notes: 
+    `🔗 Web: ${item.web}\n\n` +
+    `📌 Ubicación: ${url} \n\n` +
+    `📝 Descripción: ${item.description}\n\n` +
+    `Evento creado con Live4Speed`,
+  timeZone: "GMT",
+});
+
 
       Alert.alert("Éxito", "El evento se agregó al calendario.");
     } catch (error) {
