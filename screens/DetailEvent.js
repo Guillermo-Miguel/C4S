@@ -29,6 +29,8 @@ import ChatsSection from "../components/ChatsSection";
 import { UserContext } from "../screens/UserContext";
 import BackgroundWrapper from "../components/Background"; // Asegúrate de la ruta
 import RequiredLogin from "../components/RequiredLogin"; // Ajusta la ruta si es distinta
+import { updateUserAchievements } from "../API/API";
+
 
 
 
@@ -219,8 +221,12 @@ await Calendar.createEventAsync(defaultCalendar.id, {
       const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
       const canOpen = await Linking.canOpenURL(whatsappUrl);
       if (canOpen) {
+
         await Linking.openURL(whatsappUrl);
+
       } else {
+      
+        await updateUserAchievements(email, { logro8: true });
         await Share.share({ message: shareMessage });
       }
     } catch (error) {

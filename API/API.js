@@ -274,6 +274,7 @@ export const getUserAchievements = async (email) => {
 // Actualizar logro
 
 export const updateUserAchievements = async (email, updates) => {
+  
   try {
     const payload = {
       email,
