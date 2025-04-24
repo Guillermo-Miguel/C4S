@@ -147,7 +147,7 @@ export default function AchievementsScreen() {
       {loading ? (
         <ActivityIndicator size="large" color="#ff0033" />
       ) : (
-        <ScrollView contentContainerStyle={styles.achievementsContainer}>
+        <ScrollView contentContainerStyle={styles.achievementsContainer}   showsVerticalScrollIndicator={false}>
           {sortedAchievements.map((item) => {
             const unlocked = achievements[item.id];
             return (
@@ -176,23 +176,38 @@ export default function AchievementsScreen() {
         </ScrollView>
       )}
 
-      <Modal
-        visible={modalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
+<Modal
+  visible={modalVisible}
+  transparent
+  animationType="fade"
+  onRequestClose={() => setModalVisible(false)}
+>
+  <View style={styles.modalOverlay}>
+    <Animatable.View
+      animation="fadeInUpBig"
+      duration={500}
+      style={styles.modalCard}
+    >
+      <Image
+        source={selected?.imageColor}
+        style={styles.modalImage}
+      />
+      <Text style={styles.modalTitle}>{selected?.title}</Text>
+      <Text style={styles.modalDescription}>{selected?.description}</Text>
+
+      <Pressable
+        onPress={() => setModalVisible(false)}
+        style={({ pressed }) => [
+          styles.closeButton,
+          pressed && { opacity: 0.6 }
+        ]}
       >
-        <View style={styles.modalOverlay}>
-          <Animatable.View animation="zoomIn" duration={400} style={styles.modalContent}>
-            <Image source={selected?.imageColor} style={{ width: 150, height: 150, marginBottom: 20 }} />
-            <Text style={{ color: "#fff", fontSize: 24, fontWeight: "bold", marginBottom: 10 }}>{selected?.title}</Text>
-            <Text style={{ color: "#ccc", fontSize: 16, textAlign: "center", paddingHorizontal: 20 }}>{selected?.description}</Text>
-            <Pressable onPress={() => setModalVisible(false)}>
-              <Text style={{ marginTop: 30, color: "#ff0033", fontWeight: "bold", fontSize: 16 }}>Cerrar</Text>
-            </Pressable>
-          </Animatable.View>
-        </View>
-      </Modal>
+        <Text style={styles.closeButtonText}>Cerrar</Text>
+      </Pressable>
+    </Animatable.View>
+  </View>
+</Modal>
+
     </SafeAreaView>
   );
 }
@@ -209,9 +224,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 20,
-    textShadowColor: "#ff3333",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 8,
+   
   },
   achievementsContainer: {
     flexDirection: "row",
@@ -228,7 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#1a1a1a",
     shadowColor: "#000",
     shadowOpacity: 0.7,
-    shadowRadius: 10,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 5 },
     elevation: 6,
   },
@@ -316,5 +329,51 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
+  modalCard: {
+    backgroundColor: "#111",
+    paddingVertical: 30,
+    paddingHorizontal: 20,
+    borderRadius: 20,
+    alignItems: "center",
+    width: "85%",
+    shadowColor: "#000",
+    shadowOpacity: 0.6,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 10,
+  },
+  modalImage: {
+    width: 120,
+    height: 120,
+    marginBottom: 20,
+    resizeMode: "contain",
+  },
+  modalTitle: {
+    color: "#fff",
+    fontSize: 22,
+    fontWeight: "600",
+    marginBottom: 10,
+    textAlign: "center",
+  },
+  modalDescription: {
+    color: "#aaa",
+    fontSize: 15,
+    textAlign: "center",
+    paddingHorizontal: 10,
+    lineHeight: 22,
+  },
+  closeButton: {
+    marginTop: 30,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
+    backgroundColor: "#ff0033",
+    borderRadius: 50,
+  },
+  closeButtonText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  
   
 });

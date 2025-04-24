@@ -217,7 +217,7 @@ await Calendar.createEventAsync(defaultCalendar.id, {
   // Función para compartir el evento
   const handleShare = async () => {
     try {
-      const shareMessage = `¡Mira este evento!\n\nTítulo: ${item.title}\nFecha: ${item.date}\nLugar: ${item.site}\n\nMás detalles en: http://192.168.31.11:3000/event/${item.id}`;
+      const shareMessage = `¡Mira este evento!\n\nTítulo: ${item.title}\nFecha: ${item.date}\nLugar: ${item.site}\n\nMás detalles en: \n http://192.168.31.11:3000/event/${item.id}`;
       const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
       const canOpen = await Linking.canOpenURL(whatsappUrl);
       if (canOpen) {

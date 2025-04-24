@@ -11,7 +11,6 @@ import {
   Animated,
   Modal,
   Image,
-  Alert
 } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -21,11 +20,11 @@ import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
 import { updateEvent } from "../../API/API";
 import { provinces } from "../listObjets/provinces"; // Provinces externalizadas
-import { styleOptions } from "../listObjets/styles"; 
+import { styleOptions } from "../listObjets/filterOption"; 
 import { priceOptions } from "../listObjets/prices"; 
 import { UserContext } from "../UserContext";
 import ChatsEdit from "../../components/ChatsEdit";
-import styles from "../../styles";
+import styles from "../../";
 
 
 export default function EditEvent({ route, navigation }) {

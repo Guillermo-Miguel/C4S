@@ -10,22 +10,14 @@ import {
 } from "react-native";
 import { Calendar } from "react-native-calendars";
 import { FontAwesome } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import MultiSlider from "@ptomasroos/react-native-multi-slider";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {regions, stylesOptions, verificated } from "../listObjets/filterOption";
 
 export default function FilterModal({ visible, onClose, filters, setFilters }) {
-  const regions = [
-    "Todas",
-    "Andalucía",
-    "Cataluña",
-    "Madrid",
-    "Galicia",
-    "Valencia",
-  ];
 
-  const stylesOptions = ["Todos", "Show", "Race", "Drift"];
-  const verificated = ["Todos", "Verificado", "No Verificado"];
+  const insets = useSafeAreaInsets();
 
   // Función para limpiar filtros
   const clearFilters = () => {
@@ -84,10 +76,23 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={true}>
-      <View style={styles.modalOverlay}>
-        <BlurView intensity={80} tint="default" style={StyleSheet.absoluteFill} />
-        <SafeAreaView style={styles.modalContainer}>
+<Modal
+  transparent={true}
+  animationType="slide"
+  visible={visible}
+  onRequestClose={() => onClose(filters)}
+>
+  <View style={styles.modalOverlay}>
+    <BlurView intensity={80} tint="default" style={StyleSheet.absoluteFill} />
+    <View
+  style={[
+    styles.modalContainer,
+    {
+      paddingTop: insets.top,
+      paddingBottom: insets.bottom,
+    },
+  ]}
+>
           {/* Header con título y botón para limpiar filtros */}
           <View style={styles.headerContainer}>
             <Text style={styles.modalTitle}>Filtrar Eventos</Text>
@@ -96,7 +101,7 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.modalContent}>
+          <ScrollView contentContainerStyle={styles.modalContent}   showsVerticalScrollIndicator={false}>
             {/* Calendario */}
             <View style={styles.filterSection}>
               <Text style={styles.filterLabel}>
@@ -287,16 +292,17 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
           >
             <Text style={styles.applyButtonText}>Aplicar Filtros</Text>
           </TouchableOpacity>
-        </SafeAreaView>
-      </View>
-    </Modal>
+          </View>
+  </View>
+</Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-  },
+modalOverlay: {
+  flex: 1,
+},
+
   modalContainer: {
     flex: 1,
     paddingTop: 20,

@@ -24,6 +24,26 @@ import MapView, { Marker } from "react-native-maps";
 import { FontAwesome } from "@expo/vector-icons"; // Ya lo tienes importado
 import { simulateInstagramSuggestions } from "../../components/instagram"
 import DateTimePickerModal from "react-native-modal-datetime-picker";
+import {regionsCreated, stylesOptionsCreated} from "../listObjets/filterOption";
+import RNPickerSelect from "react-native-picker-select";
+import { Ionicons } from "@expo/vector-icons"; // opcional, para el iconito
+
+const pickerStyleItems = [
+  { label: "Selecciona un estilo", value: "" },
+  ...stylesOptionsCreated.map((option) => ({
+    label: option,
+    value: option,
+  })),
+];
+
+const pickerProvinceItems = [
+  { label: "Selecciona una provincia", value: "" },
+  ...regionsCreated.map((region) => ({
+    label: region,
+    value: region,
+  })),
+];
+
 
 
 
@@ -34,8 +54,8 @@ const initialFormData = {
   website: "",
   instagram: "",
   eventDate: new Date(),
-  province: "Andalucía",
-  style: "Race",
+  province: "",
+  style: "",
   coordinates: "",
   startTime: "",
   endTime: "",
@@ -101,6 +121,13 @@ const [suggestions, setSuggestions] = useState([]);
       Alert.alert("Error", "Por favor completa todos los campos obligatorios.");
       return;
     }
+
+    if (!formData.province || formData.province === "" || !formData.style || formData.style === "") {
+      Alert.alert("Campos requeridos", "Por favor selecciona una provincia y un estilo.");
+      return;
+    }
+    
+    
   
     // 💡 Si es gratis, la URL de entradas será la misma que la web
     const finalPriceUrl = isFreeEvent ? formData.website : formData.priceUrl;
@@ -458,57 +485,58 @@ const handleConfirmEndTime = (date) => {
             disponible en la Península Española.
           </Text>
           <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={formData.province}
-              onValueChange={(itemValue) =>
-                setFormData({ ...formData, province: itemValue })
-              }
-            >
-              {[
-                "Andalucía",
-                "Madrid",
-                "Barcelona",
-                "Valencia",
-                "Sevilla",
-                "Zaragoza",
-              ].map((province) => (
-                <Picker.Item
-                  label={province}
-                  value={province}
-                  key={province}
-                />
-              ))}
-            </Picker>
-          </View>
+          <RNPickerSelect
+  onValueChange={(value) =>
+    setFormData({ ...formData, province: value })
+  }
+  items={pickerProvinceItems}
+  value={formData.province}
+  useNativeAndroidPickerStyle={false}
+  placeholder={{}}
+  Icon={() => <Ionicons name="chevron-down" size={18} color="#999" />}
+  style={{
+    inputIOS: styles.pickerInput,
+    inputAndroid: styles.pickerInput,
+    iconContainer: { top: 14, right: 12 },
+  }}
+  doneText="Elegir"
+/>
+
+
+</View>
+
         </View>
 
         <View style={styles.inputContainer}>
-          <Text style={styles.label}>Estilo</Text>
-          <Text style={styles.Sublabel}>
-            Cada evento se caracteriza por un estilo principal. Selecciona el
-            más notable.
-          </Text>
-          <View style={styles.pickerContainer}>
-            <Picker
-              selectedValue={formData.style}
-              onValueChange={(itemValue) =>
-                setFormData({ ...formData, style: itemValue })
-              }
-            >
-              {[
-                { label: "Race", value: "Race" },
-                { label: "Show", value: "Show" },
-                { label: "Drift", value: "Drift" },
-              ].map((option) => (
-                <Picker.Item
-                  label={option.label}
-                  value={option.value}
-                  key={option.value}
-                />
-              ))}
-            </Picker>
-          </View>
-        </View>
+  <Text style={styles.label}>Estilo</Text>
+  <Text style={styles.Sublabel}>
+    Cada evento se caracteriza por un estilo principal. Selecciona el
+    más notable.
+  </Text>
+  <View style={styles.pickerContainer} >
+  <RNPickerSelect
+  onValueChange={(value) =>
+    setFormData({ ...formData, style: value })
+  }
+  items={pickerStyleItems}
+  value={formData.style}
+  useNativeAndroidPickerStyle={false}
+  placeholder={{}} // dejarlo vacío para que coja el primero
+  Icon={() => <Ionicons name="chevron-down" size={18} color="#999" />}
+  style={{
+    inputIOS: styles.pickerInput,
+    inputAndroid: styles.pickerInput,
+    iconContainer: { top: 14, right: 12 },
+  }}
+  doneText="Elegir"
+/>
+
+
+
+  </View>
+</View>
+
+
 
       
 
@@ -909,7 +937,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   
-
+  pickerContainer: {
+    backgroundColor: "#1e1e1e",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginTop: 10,
+  },
+  
+  pickerInput: {
+    fontSize: 16,
+    color: "#fff",
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    backgroundColor: "#1e1e1e",
+    borderRadius: 8,
+  },
+  
   
 
   

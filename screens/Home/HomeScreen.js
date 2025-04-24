@@ -24,7 +24,9 @@ import { EasterEggOverlay } from "../../components/easteregg"
 export default function HomeScreen({ navigation }) {
   // Estados existentes...
   const [favorites, setFavorites] = useState([]);
-  const [isFilterVisible, setIsFilterVisible] = useState(false);
+  const [showFilter, setShowFilter] = useState(false);
+const [isFilterVisible, setIsFilterVisible] = useState(false);
+
   const [isOrderVisible, setIsOrderVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredData, setFilteredData] = useState([]);
@@ -229,6 +231,16 @@ export default function HomeScreen({ navigation }) {
     setFilteredData(sorted);
   };
 
+  useEffect(() => {
+    if (showFilter) {
+      const timer = setTimeout(() => setIsFilterVisible(true), 0); // próximo ciclo de render
+      return () => clearTimeout(timer);
+    } else {
+      setIsFilterVisible(false);
+    }
+  }, [showFilter]);
+  
+
   return (
     <SafeAreaView style={styles.safeArea}>
       {/* AppBar con banner */}
@@ -278,6 +290,8 @@ export default function HomeScreen({ navigation }) {
         <TouchableOpacity
           style={styles.optionButton}
           onPress={() => setIsFilterVisible(true)}
+
+
         >
           <MaterialIcons name="tune" size={20} color="#fff" />
           <Text style={styles.optionText}>Filtros</Text>
@@ -339,14 +353,16 @@ export default function HomeScreen({ navigation }) {
           onSort={(criteria) => sortData(criteria)}
         />
         <FilterModal
-          visible={isFilterVisible}
-          onClose={(appliedFilters) => {
-            setIsFilterVisible(false);
-            setFilters(appliedFilters);
-          }}
-          filters={filters}
-          setFilters={setFilters}
-        />
+  visible={isFilterVisible}
+  onClose={(appliedFilters) => {
+    setIsFilterVisible(false);
+    setFilters(appliedFilters);
+  }}
+  filters={filters}
+  setFilters={setFilters}
+/>
+
+
       </View>
     </SafeAreaView>
   );
