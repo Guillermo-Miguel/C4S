@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { View, TextInput, TouchableOpacity, Text } from "react-native";
 import styles from "../../../styles";
-import { useToast } from "react-native-toast-notifications";
+import { useToast } from "react-native-toast-message";
 import { API_URL } from "../../../API/API";
 
 

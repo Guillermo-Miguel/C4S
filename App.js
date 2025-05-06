@@ -4,15 +4,13 @@ import {
   TouchableOpacity,
   StyleSheet,
   Platform,
-  ActivityIndicator,
-  Modal,
-  Text
+  ActivityIndicator
 } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
 import { FontAwesome, AntDesign } from "@expo/vector-icons";
-import { ToastProvider } from "react-native-toast-notifications";
+import Toast from "react-native-toast-message";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserProvider } from "./screens/UserContext";
 import "react-native-gesture-handler";
@@ -39,7 +37,6 @@ import AchievementsScreen from "./screens/Achievements/AchievementsScreen";
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
-// Configuración de deep linking
 const linking = {
   prefixes: ["C4S://", "http://192.168.31.1:9191"],
   config: {
@@ -83,20 +80,13 @@ function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerShown: false, // Oculta el banner superior en todas las pantallas del Tab.Navigator
+        headerShown: false,
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
-
-          if (route.name === "Inicio") {
-            iconName = "home";
-          } else if (route.name === "Ajustes") {
-            iconName = "cog";
-          } else if (route.name === "Favoritos") {
-            iconName = "heart";
-          } else if (route.name === "Perfil") {
-            iconName = "user";
-          }
-
+          if (route.name === "Inicio") iconName = "home";
+          else if (route.name === "Ajustes") iconName = "cog";
+          else if (route.name === "Favoritos") iconName = "heart";
+          else if (route.name === "Perfil") iconName = "user";
           return <FontAwesome name={iconName} size={size} color={color} />;
         },
         tabBarActiveTintColor: "white",
@@ -123,57 +113,16 @@ function MainTabs() {
   );
 }
 
-
-
-const tutorialStyles = StyleSheet.create({
-  modalContainer: {
-    flex: 1,
-    backgroundColor: "#fff",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  title: {
-    fontSize: 24,
-    marginBottom: 20,
-    fontWeight: "bold",
-  },
-  instructions: {
-    fontSize: 16,
-    textAlign: "center",
-    marginBottom: 30,
-  },
-  button: {
-    backgroundColor: "#1e90ff",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 25,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-});
-
 export default function App() {
-  const [initialRoute, setInitialRoute] = useState(null); // Ruta inicial según 'rememberUser'
+  const [initialRoute, setInitialRoute] = useState(null);
   const [showTutorial, setShowTutorial] = useState(false);
 
   useEffect(() => {
     const checkPermissionsAndUser = async () => {
-      // Solicitar permisos de notificaciones
       const { status } = await Notifications.requestPermissionsAsync();
-      if (status !== "granted") {
-        alert("Se requieren permisos para las notificaciones");
-      }
-      // Verificar si se debe recordar al usuario
+      if (status !== "granted") alert("Se requieren permisos para las notificaciones");
       const rememberUser = await AsyncStorage.getItem("rememberUser");
-      if (rememberUser === "true") {
-        setInitialRoute("Main");
-      } else {
-        setInitialRoute("Login");
-      }
+      setInitialRoute(rememberUser === "true" ? "Main" : "Login");
     };
     checkPermissionsAndUser();
   }, []);
@@ -181,9 +130,7 @@ export default function App() {
   useEffect(() => {
     const checkTutorial = async () => {
       const hasSeenTutorial = await AsyncStorage.getItem("hasSeenTutorial");
-      if (!hasSeenTutorial) {
-        setShowTutorial(true);
-      }
+      if (!hasSeenTutorial) setShowTutorial(true);
     };
     checkTutorial();
   }, []);
@@ -194,7 +141,6 @@ export default function App() {
   };
 
   if (initialRoute === null) {
-    // Mostrar un indicador de carga mientras se verifica la ruta inicial
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="orange" />
@@ -204,41 +150,37 @@ export default function App() {
 
   return (
     <UserProvider>
-      <ToastProvider placement="top" duration={3000} animationType="slide-in">
-        <NavigationContainer linking={linking}>
-          <Stack.Navigator
-            initialRouteName={initialRoute} // Ruta inicial según 'rememberUser'
-            screenOptions={{
-              headerShown: false,
-              ...TransitionPresets.SlideFromRightIOS,
-            }}
-          >
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Register" component={RegisterScreen} />
-            <Stack.Screen name="Main" component={MainTabs} />
-            <Stack.Screen name="Detail" component={DetailEvent} />
-            <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
-            <Stack.Screen name="SuperSu" component={CreatedEvent} />
-            <Stack.Screen name="VerificarL4S" component={VerificarL4S} />
-            <Stack.Screen name="Profile" component={ProfileScreen} />
-            <Stack.Screen name="EditEvent" component={EditEvent} />
-            <Stack.Screen name="Tutorial" component={TutorialModal}/>
-            <Stack.Screen name="UpdatePassword" component={ForgotPasswordScreen}/>
-            <Stack.Screen name="Achievements" component={AchievementsScreen}/>
-
-
-          </Stack.Navigator>
-        </NavigationContainer>
-        {/* Mostrar el tutorial si es la primera vez que se abre la app */}
+      <NavigationContainer linking={linking}>
+        <Stack.Navigator
+          initialRouteName={initialRoute}
+          screenOptions={{
+            headerShown: false,
+            ...TransitionPresets.SlideFromRightIOS,
+          }}
+        >
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
+          <Stack.Screen name="Main" component={MainTabs} />
+          <Stack.Screen name="Detail" component={DetailEvent} />
+          <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+          <Stack.Screen name="SuperSu" component={CreatedEvent} />
+          <Stack.Screen name="VerificarL4S" component={VerificarL4S} />
+          <Stack.Screen name="Profile" component={ProfileScreen} />
+          <Stack.Screen name="EditEvent" component={EditEvent} />
+          <Stack.Screen name="Tutorial" component={TutorialModal} />
+          <Stack.Screen name="UpdatePassword" component={ForgotPasswordScreen} />
+          <Stack.Screen name="Achievements" component={AchievementsScreen} />
+        </Stack.Navigator>
         <TutorialModal visible={showTutorial} onClose={completeTutorial} />
-      </ToastProvider>
+        <Toast />
+      </NavigationContainer>
     </UserProvider>
   );
 }
 
 const styles = StyleSheet.create({
   customButton: {
-    top: -20, // Elevar el botón para que sobresalga
+    top: -20,
     justifyContent: "center",
     alignItems: "center",
     ...Platform.select({

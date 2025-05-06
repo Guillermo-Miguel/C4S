@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, TextInput, TouchableOpacity, Text, Image, ActivityIndicator } from "react-native";
-import { useToast } from "react-native-toast-notifications";
+import { useToast } from "react-native-toast-message";
 import { MaterialIcons } from '@expo/vector-icons';
 import styles from "../../../styles";
 import mainLogo from "../../../assets/l4s.png";

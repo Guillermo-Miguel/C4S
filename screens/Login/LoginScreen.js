@@ -14,21 +14,17 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
-import { useToast } from "react-native-toast-notifications";
+import Toast from "react-native-toast-message";
 import { loginUser, version, enviarCorreoSesion } from "../../API/API";
 import { Video } from "expo-av";
 import { Ionicons } from "@expo/vector-icons";
-
 
 export default function LoginScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-  const toast = useToast();
   const [showPassword, setShowPassword] = useState(false);
 
-
-  // Animación para el botón "Unirme al club"
   const animatedButton = useRef(new Animated.Value(0)).current;
   const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -46,7 +42,6 @@ export default function LoginScreen({ navigation }) {
     };
     checkRememberedUser();
 
-    // Animación que alterna entre dos colores
     Animated.loop(
       Animated.sequence([
         Animated.timing(animatedButton, {
@@ -68,69 +63,49 @@ export default function LoginScreen({ navigation }) {
     outputRange: ['#7600b5', '#a600ff'],
   });
 
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Toast.show({
+        type: "error",
+        text1: "Por favor, ingresa tu correo y contraseña.",
+      });
+      return;
+    }
 
-  
-    const handleLogin = async () => {
-      if (!email || !password) {
-        toast.show("Por favor, ingresa tu correo y contraseña.", {
-          type: "danger",
-          placement: "top",
-          duration: 3000,
-        });
-        return;
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const credentials = { email: normalizedEmail, password };
+      const userData = await loginUser(credentials);
+
+      const normalizedUserData = { ...userData, email: userData.email.toLowerCase() };
+      await AsyncStorage.setItem("userData", JSON.stringify(normalizedUserData));
+
+      if (rememberMe) {
+        await AsyncStorage.setItem("rememberedEmail", normalizedEmail);
+        await AsyncStorage.setItem("rememberedPassword", password);
+        await AsyncStorage.setItem("rememberUser", "true");
+      } else {
+        await AsyncStorage.removeItem("rememberedEmail");
+        await AsyncStorage.removeItem("rememberedPassword");
+        await AsyncStorage.setItem("rememberUser", "false");
       }
-    
-      try {
-        // Normaliza el email
-        const normalizedEmail = email.trim().toLowerCase();
-    
-        // Usa el email normalizado en las credenciales
-        const credentials = { email: normalizedEmail, password };
-        const userData = await loginUser(credentials);
-    
-        // Crea un objeto que reemplace el email con la versión normalizada
-        const normalizedUserData = { ...userData, email: userData.email.toLowerCase() };
-    
-        await AsyncStorage.setItem("userData", JSON.stringify(normalizedUserData));
-    
-        if (rememberMe) {
-          await AsyncStorage.setItem("rememberedEmail", normalizedEmail);
-          await AsyncStorage.setItem("rememberedPassword", password);
-          await AsyncStorage.setItem("rememberUser", "true");
-        } else {
-          await AsyncStorage.removeItem("rememberedEmail");
-          await AsyncStorage.removeItem("rememberedPassword");
-          await AsyncStorage.setItem("rememberUser", "false");
-        }
-    
-        toast.show("Inicio de sesión exitoso", {
-          type: "success",
-          placement: "top",
-          duration: 3000,
-        },
-      
-        enviarCorreoSesion(normalizedEmail),
-      
-      );
-    
-        navigation.navigate("Main");
-      } catch (error) {
-        console.error("Error en el inicio de sesión:", error);
-        toast.show(
-          error.response?.data?.message || "Correo o contraseña incorrectos",
-          {
-            type: "danger",
-            placement: "top",
-            duration: 3000,
-          }
-        );
-      }
-    };
 
+      Toast.show({
+        type: "success",
+        text1: "Inicio de sesión exitoso",
+      });
 
-  
+      enviarCorreoSesion(normalizedEmail);
+      navigation.navigate("Main");
+    } catch (error) {
+      console.error("Error en el inicio de sesión:", error);
+      Toast.show({
+        type: "error",
+        text1: error?.response?.data?.message || "Correo o contraseña incorrectos",
+      });
+    }
+  };
 
-  // Función para iniciar sesión como invitado
   const handleGuestLogin = () => {
     Alert.alert(
       "Continuar sin perfil",
@@ -142,13 +117,13 @@ export default function LoginScreen({ navigation }) {
           onPress: async () => {
             try {
               await AsyncStorage.clear();
+              setEmail("invitado".trim().toLowerCase());
+              const guestData = { email: "invitado" };
+              await AsyncStorage.setItem("userData", JSON.stringify(guestData));
+              navigation.navigate("Main");
             } catch (error) {
               console.error("Error al limpiar AsyncStorage:", error);
             }
-            setEmail("invitado".trim().toLowerCase());
-            const guestData = { email: "invitado" };
-            await AsyncStorage.setItem("userData", JSON.stringify(guestData));
-            navigation.navigate("Main");
           },
         },
       ]
@@ -168,10 +143,8 @@ export default function LoginScreen({ navigation }) {
         shouldPlay
         isLooping
       />
-      {/* Overlay para oscurecer el video */}
       <View style={styles.overlay} />
 
-      {/* Banner (imagen) en la parte superior, fuera del recuadro del formulario */}
       <View style={styles.bannerContainer}>
         <Image
           source={require("../../assets/l4s.png")}
@@ -179,38 +152,35 @@ export default function LoginScreen({ navigation }) {
         />
       </View>
 
-      {/* Caja (formulario) centrada */}
       <View style={styles.formWrapper}>
         <View style={styles.formContainerLogin}>
           <Text style={styles.title}>Inicia Sesión</Text>
           <TextInput
-  placeholder="Correo electrónico"
-  placeholderTextColor="#ccc"
-  style={styles.input}
-  keyboardType="email-address"
-  autoCapitalize="none"
-  value={email}
-  onChangeText={(text) => setEmail(text.trim().toLowerCase())}
-/>
-
-<View style={styles.passwordContainer}>
-  <TextInput
-    placeholder="Contraseña"
-    placeholderTextColor="#ccc"
-    style={styles.passwordInput}
-    secureTextEntry={!showPassword}
-    value={password}
-    onChangeText={setPassword}
-  />
-  <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-    <Ionicons
-      name={showPassword ? "eye-off" : "eye"}
-      size={22}
-      color="#ccc"
-    />
-  </TouchableOpacity>
-</View>
-
+            placeholder="Correo electrónico"
+            placeholderTextColor="#ccc"
+            style={styles.input}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={(text) => setEmail(text.trim().toLowerCase())}
+          />
+          <View style={styles.passwordContainer}>
+            <TextInput
+              placeholder="Contraseña"
+              placeholderTextColor="#ccc"
+              style={styles.passwordInput}
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
+              <Ionicons
+                name={showPassword ? "eye-off" : "eye"}
+                size={22}
+                color="#ccc"
+              />
+            </TouchableOpacity>
+          </View>
 
           <View style={styles.switchContainer}>
             <Text style={styles.switchLabel}>Recordar usuario</Text>
@@ -221,9 +191,11 @@ export default function LoginScreen({ navigation }) {
               thumbColor={rememberMe ? "#FACC02" : "#f4f4f4"}
             />
           </View>
+
           <TouchableOpacity style={styles.modernButton} onPress={handleLogin}>
             <Text style={styles.modernButtonText}>Iniciar Sesión</Text>
           </TouchableOpacity>
+
           <View style={styles.additionalButtonsContainer}>
             <AnimatedTouchableOpacity
               style={[styles.modernRegisterButton, { backgroundColor: registerButtonColor }]}
@@ -234,11 +206,8 @@ export default function LoginScreen({ navigation }) {
             <TouchableOpacity
               style={styles.additionalButton}
               onPress={() => navigation.navigate("UpdatePassword")}
-
-              
             >
-              <Text style={styles.additionalButtonText}>
-                ¿Olvidaste tu contraseña?
+              <Text style={styles.additionalButtonText}>¿Olvidaste tu contraseña?
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -248,7 +217,7 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.additionalButtonText}>Visita el club</Text>
             </TouchableOpacity>
           </View>
-          {/* La versión se muestra justo debajo de los botones adicionales */}
+
           <View style={styles.versionContainer}>
             <Text style={styles.versionText}>Version {version}</Text>
           </View>
@@ -257,6 +226,9 @@ export default function LoginScreen({ navigation }) {
     </View>
   );
 }
+
+
+
 
 const styles = StyleSheet.create({
   container: {
