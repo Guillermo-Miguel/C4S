@@ -1,3 +1,4 @@
+import "react-native-reanimated";
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -13,8 +14,8 @@ import { FontAwesome, AntDesign } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserProvider } from "./screens/UserContext";
-import "react-native-gesture-handler";
-import "react-native-reanimated";
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
 
 // Importación de pantallas
 import LoginScreen from "./screens/Login/LoginScreen";
@@ -149,6 +150,7 @@ export default function App() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <UserProvider>
       <NavigationContainer linking={linking}>
         <Stack.Navigator
@@ -175,6 +177,7 @@ export default function App() {
         <Toast />
       </NavigationContainer>
     </UserProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -1,12 +1,12 @@
 {
   "expo": {
-    "scheme": "C4S",
+    "scheme": "c4s",
     "name": "C4S",
     "slug": "C4S",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -24,13 +24,20 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.grandmikeyt.C4S"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-asset"
-    ]
+      "expo-asset",
+      "expo-video"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e886640c-b13f-4b7c-a970-21b8f82f37d3"
+      }
+    }
   }
 }

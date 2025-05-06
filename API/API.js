@@ -1,9 +1,8 @@
 import axios from "axios";
-import mime from "mime";
 import * as ImageManipulator from 'expo-image-manipulator';
 
 
-export const API_URL = "http://192.168.31.11:9191"; // Cambia por tu URL base
+export const API_URL = "https://c4s-aaddea3f7769.herokuapp.com"; // Cambia por tu URL base
 export const version = "0.0.1.0"
 const compressImage = async (uri) => {
   // Se comprime y se convierte la imagen a JPEG con una calidad del 70%
