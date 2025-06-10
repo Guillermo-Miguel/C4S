@@ -1,13 +1,19 @@
 {
-    "cli": {
-      "appVersionSource": "appVersion"
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "production": {
+      "android": {
+        "buildType": "apk"
+      }
     },
-    "build": {
-      "production": {
-        "android": {
-          "buildType": "apk"
-        }
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
       }
     }
   }
-  
+}

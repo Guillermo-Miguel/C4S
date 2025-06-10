@@ -1,9 +1,10 @@
 import axios from "axios";
 import * as ImageManipulator from 'expo-image-manipulator';
+import DeviceInfo from 'react-native-device-info';
 
 
 export const API_URL = "https://c4s-aaddea3f7769.herokuapp.com"; // Cambia por tu URL base
-export const version = "0.0.1.0"
+export const version = DeviceInfo.getVersion();  
 const compressImage = async (uri) => {
   // Se comprime y se convierte la imagen a JPEG con una calidad del 70%
   const manipResult = await ImageManipulator.manipulateAsync(

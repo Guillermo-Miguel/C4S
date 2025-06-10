@@ -4,29 +4,37 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ImageBackground,
+  Image,
   StatusBar,
   Switch,
-  StyleSheet,
   Alert,
-  Image,
   Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+  TouchableWithoutFeedback,
+  ScrollView,
+  StyleSheet
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserContext } from "../../screens/UserContext";
 import Toast from "react-native-toast-message";
 import { loginUser, version, enviarCorreoSesion } from "../../API/API";
 import { Video } from "expo-av";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "react-native-vector-icons";
 
 export default function LoginScreen({ navigation }) {
   const { email, setEmail } = useContext(UserContext);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
+  const [isMounted, setIsMounted] = useState(false);
   const animatedButton = useRef(new Animated.Value(0)).current;
   const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     const checkRememberedUser = async () => {
@@ -41,8 +49,10 @@ export default function LoginScreen({ navigation }) {
       }
     };
     checkRememberedUser();
+  }, []);
 
-    Animated.loop(
+  useEffect(() => {
+    const animation = Animated.loop(
       Animated.sequence([
         Animated.timing(animatedButton, {
           toValue: 1,
@@ -55,7 +65,9 @@ export default function LoginScreen({ navigation }) {
           useNativeDriver: false,
         }),
       ])
-    ).start();
+    );
+    animation.start();
+    return () => animation.stop();
   }, []);
 
   const registerButtonColor = animatedButton.interpolate({
@@ -76,7 +88,6 @@ export default function LoginScreen({ navigation }) {
       const normalizedEmail = email.trim().toLowerCase();
       const credentials = { email: normalizedEmail, password };
       const userData = await loginUser(credentials);
-
       const normalizedUserData = { ...userData, email: userData.email.toLowerCase() };
       await AsyncStorage.setItem("userData", JSON.stringify(normalizedUserData));
 
@@ -90,11 +101,7 @@ export default function LoginScreen({ navigation }) {
         await AsyncStorage.setItem("rememberUser", "false");
       }
 
-      Toast.show({
-        type: "success",
-        text1: "Inicio de sesión exitoso",
-      });
-
+      Toast.show({ type: "success", text1: "Inicio de sesión exitoso" });
       enviarCorreoSesion(normalizedEmail);
       navigation.navigate("Main");
     } catch (error) {
@@ -131,102 +138,123 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="light" />
-      <Video
-        source={require("../../assets/videos/videoBackground.mp4")}
-        style={styles.backgroundVideo}
-        rate={1.0}
-        volume={0.0}
-        isMuted
-        resizeMode="cover"
-        shouldPlay
-        isLooping
-      />
-      <View style={styles.overlay} />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={{ flex: 1 }}>
+          <StatusBar style="light" />
 
-      <View style={styles.bannerContainer}>
-        <Image
-          source={require("../../assets/l4s.png")}
-          style={styles.bannerImage}
-        />
-      </View>
-
-      <View style={styles.formWrapper}>
-        <View style={styles.formContainerLogin}>
-          <Text style={styles.title}>Inicia Sesión</Text>
-          <TextInput
-            placeholder="Correo electrónico"
-            placeholderTextColor="#ccc"
-            style={styles.input}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            value={email}
-            onChangeText={(text) => setEmail(text.trim().toLowerCase())}
-          />
-          <View style={styles.passwordContainer}>
-            <TextInput
-              placeholder="Contraseña"
-              placeholderTextColor="#ccc"
-              style={styles.passwordInput}
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={setPassword}
+          {isMounted && (
+            <Video
+              source={require("../../assets/videos/videoBackground.mp4")}
+              style={styles.backgroundVideo}
+              rate={1.0}
+              volume={0.0}
+              isMuted
+              resizeMode="cover"
+              shouldPlay
+              isLooping
             />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-              <Ionicons
-                name={showPassword ? "eye-off" : "eye"}
-                size={22}
-                color="#ccc"
+          )}
+          <View style={styles.overlay} />
+
+          <ScrollView
+            contentContainerStyle={{ alignItems: "center"}}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.bannerContainer}>
+              <Image
+                source={require("../../assets/l4s.png")}
+                style={styles.bannerImage}
               />
-            </TouchableOpacity>
-          </View>
+            </View>
 
-          <View style={styles.switchContainer}>
-            <Text style={styles.switchLabel}>Recordar usuario</Text>
-            <Switch
-              value={rememberMe}
-              onValueChange={setRememberMe}
-              trackColor={{ false: "#ccc", true: "#7600b5" }}
-              thumbColor={rememberMe ? "#FACC02" : "#f4f4f4"}
-            />
-          </View>
+            <View style={styles.formWrapper}>
+              <View style={styles.formContainerLogin}>
+                <Text style={styles.title}>Inicia Sesión</Text>
 
-          <TouchableOpacity style={styles.modernButton} onPress={handleLogin}>
-            <Text style={styles.modernButtonText}>Iniciar Sesión</Text>
-          </TouchableOpacity>
+                <TextInput
+                  placeholder="Correo electrónico"
+                  placeholderTextColor="#ccc"
+                  style={styles.input}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  value={email}
+                  onChangeText={(text) => setEmail(text.trim().toLowerCase())}
+                />
 
-          <View style={styles.additionalButtonsContainer}>
-            <AnimatedTouchableOpacity
-              style={[styles.modernRegisterButton, { backgroundColor: registerButtonColor }]}
-              onPress={() => navigation.navigate("Register")}
-            >
-              <Text style={styles.modernRegisterButtonText}>Unirme al club</Text>
-            </AnimatedTouchableOpacity>
-            <TouchableOpacity
-              style={styles.additionalButton}
-              onPress={() => navigation.navigate("UpdatePassword")}
-            >
-              <Text style={styles.additionalButtonText}>¿Olvidaste tu contraseña?
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.additionalButton}
-              onPress={handleGuestLogin}
-            >
-              <Text style={styles.additionalButtonText}>Visita el club</Text>
-            </TouchableOpacity>
-          </View>
+                <View style={styles.passwordContainer}>
+                  <TextInput
+                    placeholder="Contraseña"
+                    placeholderTextColor="#ccc"
+                    style={styles.passwordInput}
+                    secureTextEntry={!showPassword}
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.eyeButton}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off" : "eye"}
+                      size={22}
+                      color="#ccc"
+                    />
+                  </TouchableOpacity>
+                </View>
 
-          <View style={styles.versionContainer}>
-            <Text style={styles.versionText}>Version {version}</Text>
-          </View>
+                <View style={styles.switchContainer}>
+                  <Text style={styles.switchLabel}>Recordar usuario</Text>
+                  <Switch
+                    value={rememberMe}
+                    onValueChange={setRememberMe}
+                    trackColor={{ false: "#ccc", true: "#7600b5" }}
+                    thumbColor={rememberMe ? "#FACC02" : "#f4f4f4"}
+                  />
+                </View>
+
+                <TouchableOpacity style={styles.modernButton} onPress={handleLogin}>
+                  <Text style={styles.modernButtonText}>Iniciar Sesión</Text>
+                </TouchableOpacity>
+
+                <View style={styles.additionalButtonsContainer}>
+                  <AnimatedTouchableOpacity
+                    style={[styles.modernRegisterButton, { backgroundColor: registerButtonColor }]}
+                    onPress={() => navigation.navigate("Register")}
+                  >
+                    <Text style={styles.modernRegisterButtonText}>Unirme al club</Text>
+                  </AnimatedTouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.additionalButton}
+                    onPress={() => navigation.navigate("UpdatePassword")}
+                  >
+                    <Text style={styles.additionalButtonText}>¿Olvidaste tu contraseña?</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.additionalButton}
+                    onPress={handleGuestLogin}
+                  >
+                    <Text style={styles.additionalButtonText}>Visita el club</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.versionContainer}>
+                  <Text style={styles.versionText}>Version {version}</Text>
+                </View>
+              </View>
+            </View>
+          </ScrollView>
         </View>
-      </View>
-    </View>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
-
 
 
 
@@ -252,7 +280,7 @@ const styles = StyleSheet.create({
     marginTop: 80,
   },
   bannerImage: {
-    width: 350,
+    width: 300,
     height: 60,
     resizeMode: "contain",
   },

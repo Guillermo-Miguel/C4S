@@ -154,19 +154,19 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   title: {
-    fontSize: 26,
+    fontSize: 22,
     color: "#fff",
     fontWeight: "bold",
     marginBottom: 15,
     textAlign: "center",
   },
   animation: {
-    width: 250,
-    height: 250,
+    width: 230,
+    height: 230,
     marginBottom: 15,
   },
   instructions: {
-    fontSize: 18,
+    fontSize: 15,
     color: "#e0e0e0",
     textAlign: "center",
     marginVertical: 15,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "bold",
   },
   progressContainer: {
