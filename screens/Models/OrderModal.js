@@ -7,9 +7,16 @@ import {
   StyleSheet,
   Animated,
   Easing,
+  Platform,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+
+/** Ajusta libremente (0-100). Mantén 80 si quieres un blur parecido a iOS */
+const BLUR_INTENSITY = 80;
+/** RenderScript admite radius ≤ 25, así que reducimos el radio en Android */
+const REDUCTION_FACTOR =
+  Platform.OS === "android" ? Math.ceil(BLUR_INTENSITY / 25) : 1;
 
 export default function OrderModal({ visible, onClose, onSort }) {
   // Animación para deslizar el modal de abajo hacia arriba
@@ -18,6 +25,7 @@ export default function OrderModal({ visible, onClose, onSort }) {
   const animationValue = useRef(new Animated.Value(0)).current;
   const [selectedOption, setSelectedOption] = useState(null);
 
+  /* ---------- Efectos ---------- */
   useEffect(() => {
     if (visible) {
       Animated.timing(translateY, {
@@ -29,6 +37,7 @@ export default function OrderModal({ visible, onClose, onSort }) {
     }
   }, [visible, translateY]);
 
+  /* ---------- Handlers ---------- */
   const handleSelect = (criteria, option) => {
     setSelectedOption(option);
     Animated.sequence([
@@ -55,8 +64,7 @@ export default function OrderModal({ visible, onClose, onSort }) {
       }).start(() => {
         onClose();
         setSelectedOption(null);
-        // Reiniciamos el valor para la próxima apertura
-        translateY.setValue(300);
+        translateY.setValue(300); // reinicio para la próxima apertura
       });
     });
   };
@@ -73,6 +81,7 @@ export default function OrderModal({ visible, onClose, onSort }) {
     });
   };
 
+  /* ---------- Animaciones de iconos ---------- */
   const animatedStyle = (option) => ({
     transform: [
       {
@@ -96,16 +105,21 @@ export default function OrderModal({ visible, onClose, onSort }) {
     ],
   });
 
+  /* ---------- Render ---------- */
   return (
-    <Modal visible={visible} animationType="fade" transparent={true}>
+    <Modal visible={visible} animationType="fade" transparent>
       <View style={styles.modalOverlay}>
-        <Animated.View
-          style={[
-            styles.modalContent,
-            { transform: [{ translateY }] },
-          ]}
-        >
-          <BlurView intensity={80} tint="default" style={styles.blurContainer}>
+        <Animated.View style={[styles.modalContent, { transform: [{ translateY }] }]}>
+          {/* Blur nativo con limitación de radio en Android */}
+          <BlurView
+            intensity={BLUR_INTENSITY}
+            tint="default"
+            style={styles.blurContainer}
+            {...(Platform.OS === "android" && {
+              experimentalBlurMethod: "dimezisBlurView",
+              blurReductionFactor: REDUCTION_FACTOR,
+            })}
+          >
             <Text style={styles.modalTitle}>Ordenar por</Text>
 
             {/* Opciones de Ordenación */}
@@ -160,18 +174,19 @@ export default function OrderModal({ visible, onClose, onSort }) {
   );
 }
 
+/* ---------- Estilos ---------- */
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.6)",
-    justifyContent: "flex-end", // Posiciona el modal en la parte inferior
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "flex-end",
     alignItems: "center",
   },
   modalContent: {
     width: "90%",
-    marginBottom: 50, // Espacio en la parte inferior
-    borderRadius: 30, // Bordes redondeados
-    overflow: "hidden", // Asegura que el contenido respete el borderRadius
+    marginBottom: 50,
+    borderRadius: 30,
+    overflow: "hidden",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.3,
@@ -179,7 +194,7 @@ const styles = StyleSheet.create({
     elevation: 15,
   },
   blurContainer: {
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(255,255,255,0.2)",
     borderRadius: 30,
     padding: 30,
     alignItems: "center",

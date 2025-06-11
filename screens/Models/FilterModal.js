@@ -7,16 +7,21 @@ import {
   ScrollView,
   Modal,
   StyleSheet,
+  Platform,
 } from "react-native";
 import { Calendar } from "react-native-calendars";
 import { FontAwesome } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import MultiSlider from "@ptomasroos/react-native-multi-slider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {regions, stylesOptions, verificated } from "../listObjets/filterOption";
+import { regions, stylesOptions, verificated } from "../listObjets/filterOption";
+
+// Ajusta este valor libremente (0‑100)
+const BLUR_INTENSITY = 50;
+// RenderScript solo acepta radios <= 25 → calculamos automáticamente un factor seguro
+const REDUCTION_FACTOR = Platform.OS === "android" ? Math.ceil(BLUR_INTENSITY / 25) : 1;
 
 export default function FilterModal({ visible, onClose, filters, setFilters }) {
-
   const insets = useSafeAreaInsets();
 
   // Función para limpiar filtros
@@ -76,24 +81,34 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
   };
 
   return (
-<Modal
-  transparent={true}
-  animationType="slide"
-  visible={visible}
-  onRequestClose={() => onClose(filters)}
->
-  <View style={styles.modalOverlay}>
-    <BlurView intensity={80} tint="default" style={StyleSheet.absoluteFill} />
-    <View
-  style={[
-    styles.modalContainer,
-    {
-      paddingTop: insets.top,
-      paddingBottom: insets.bottom,
-    },
-  ]}
->
-          {/* Header con título y botón para limpiar filtros */}
+    <Modal
+      transparent={true}
+      animationType="slide"
+      visible={visible}
+      onRequestClose={() => onClose(filters)}
+    >
+      <View style={styles.modalOverlay}>
+        {/* BlurView con blur nativo en Android y protección contra radios > 25 */}
+        <BlurView
+          intensity={BLUR_INTENSITY}
+          tint="default"
+          style={StyleSheet.absoluteFill}
+          {...(Platform.OS === "android" && {
+            experimentalBlurMethod: "dimezisBlurView",
+            blurReductionFactor: REDUCTION_FACTOR, // garantiza radius <= 25
+          })}
+        />
+
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              paddingTop: insets.top,
+              paddingBottom: insets.bottom,
+            },
+          ]}
+        >
+          {/* Header */}
           <View style={styles.headerContainer}>
             <Text style={styles.modalTitle}>Filtrar Eventos</Text>
             <TouchableOpacity onPress={clearFilters}>
@@ -101,14 +116,17 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.modalContent}   showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={styles.modalContent}
+            showsVerticalScrollIndicator={false}
+          >
             {/* Calendario */}
             <View style={styles.filterSection}>
               <Text style={styles.filterLabel}>
                 <FontAwesome name="calendar" size={18} /> Rango de Fechas
               </Text>
               <Calendar
-                markingType={"period"}
+                markingType="period"
                 markedDates={filters.selectedDates}
                 onDayPress={handleDayPress}
                 theme={{
@@ -134,18 +152,14 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                   <TouchableOpacity
                     style={[
                       styles.filterOption,
-                      filters.selectedRegion === item &&
-                        styles.filterOptionSelected,
+                      filters.selectedRegion === item && styles.filterOptionSelected,
                     ]}
-                    onPress={() =>
-                      setFilters({ ...filters, selectedRegion: item })
-                    }
+                    onPress={() => setFilters({ ...filters, selectedRegion: item })}
                   >
                     <Text
                       style={[
                         styles.filterOptionText,
-                        filters.selectedRegion === item &&
-                          styles.filterOptionTextSelected,
+                        filters.selectedRegion === item && styles.filterOptionTextSelected,
                       ]}
                     >
                       {item}
@@ -172,8 +186,7 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                   <TouchableOpacity
                     style={[
                       styles.filterOption,
-                      filters.selectedVerification === item &&
-                        styles.filterOptionSelected,
+                      filters.selectedVerification === item && styles.filterOptionSelected,
                     ]}
                     onPress={() =>
                       setFilters({ ...filters, selectedVerification: item })
@@ -210,18 +223,14 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                   <TouchableOpacity
                     style={[
                       styles.filterOption,
-                      filters.selectedStyle === item &&
-                        styles.filterOptionSelected,
+                      filters.selectedStyle === item && styles.filterOptionSelected,
                     ]}
-                    onPress={() =>
-                      setFilters({ ...filters, selectedStyle: item })
-                    }
+                    onPress={() => setFilters({ ...filters, selectedStyle: item })}
                   >
                     <Text
                       style={[
                         styles.filterOptionText,
-                        filters.selectedStyle === item &&
-                          styles.filterOptionTextSelected,
+                        filters.selectedStyle === item && styles.filterOptionTextSelected,
                       ]}
                     >
                       {item}
@@ -235,7 +244,7 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
 
             <View style={styles.separator} />
 
-            {/* Filtro de Precio */}
+            {/* Precio */}
             <View style={styles.filterSection}>
               <Text style={styles.filterLabel}>
                 <FontAwesome name="money" size={18} /> Precio
@@ -246,19 +255,13 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
                     styles.checkbox,
                     filters.freeOnly && styles.checkboxSelected,
                   ]}
-                  onPress={() =>
-                    setFilters({ ...filters, freeOnly: !filters.freeOnly })
-                  }
+                  onPress={() => setFilters({ ...filters, freeOnly: !filters.freeOnly })}
                 >
-                  {filters.freeOnly && (
-                    <FontAwesome name="check" size={16} color="#333" />
-                  )}
+                  {filters.freeOnly && <FontAwesome name="check" size={16} color="#333" />}
                 </TouchableOpacity>
                 <Text style={styles.checkboxLabel}>Gratis</Text>
               </View>
-              <Text style={{ color: "#fff", marginBottom: 10 }}>
-                Rango de Precio
-              </Text>
+              <Text style={{ color: "#fff", marginBottom: 10 }}>Rango de Precio</Text>
               <MultiSlider
                 values={[
                   filters.minPrice !== undefined ? filters.minPrice : 0,
@@ -286,22 +289,58 @@ export default function FilterModal({ visible, onClose, filters, setFilters }) {
             </View>
           </ScrollView>
 
-          <TouchableOpacity
-            style={styles.applyButton}
-            onPress={() => onClose(filters)}
-          >
+          <TouchableOpacity style={styles.applyButton} onPress={() => onClose(filters)}>
             <Text style={styles.applyButtonText}>Aplicar Filtros</Text>
           </TouchableOpacity>
-          </View>
-  </View>
-</Modal>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-modalOverlay: {
-  flex: 1,
-},
+  modalOverlay: {
+    flex: 1,
+  },
+  modalContainer: {
+    flex: 1,
+    paddingTop: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 10,
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#fff",
+  },
+  clearFiltersText: {
+    color: "#FFCC00",
+    fontSize: 16,
+  },
+  modalContent: {
+    paddingBottom: 20,
+  },
+  filterSection: {
+    marginBottom: 20,
+  },
+  filterLabel: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 10,
+    color: "#fff",
+  },
+  separator: {
+    height: 1,
+    backgroundColor: "#ddd",
+    marginVertical: 15,
+  },
+
 
   modalContainer: {
     flex: 1,

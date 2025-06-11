@@ -316,12 +316,21 @@ export default function Profile() {
           <Text style={styles.noEventsText}>No hay eventos disponibles</Text>
         )}
       </View>
-            {/* Bloqueador para usuarios invitados */}
-            {user.email === "invitado" && (
-        <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFill}>
-          <RequiredLogin onGoHome={handleGoHome} />
-        </BlurView>
-      )}
+           {/* Bloqueador para usuarios invitados */}
+{user.email === "invitado" && (
+  <BlurView
+    intensity={80}
+    tint="dark"
+    pointerEvents="auto"            // capta los toques
+    style={[
+      StyleSheet.absoluteFill,
+      styles.guestOverlay,          // ⬅️ nuevo estilo
+    ]}
+  >
+    <RequiredLogin onGoHome={handleGoHome} />
+  </BlurView>
+)}
+
     </SafeAreaView>
   );
 }
@@ -336,6 +345,12 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: "#000",
   },
+  // añade en StyleSheet
+guestOverlay: {
+  zIndex: 9999,   // iOS
+  elevation: 999, // Android
+},
+
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
