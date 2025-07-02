@@ -1,19 +1,29 @@
 import React, { useState, useEffect } from "react";
-import { View, TextInput, TouchableOpacity, Text, Image, ActivityIndicator } from "react-native";
-import { useToast } from "react-native-toast-message";
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  Text,
+  Image,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Platform
+} from "react-native";
+import Toast from "react-native-toast-message";
 import { MaterialIcons } from '@expo/vector-icons';
 import styles from "../../../styles";
 import mainLogo from "../../../assets/l4s.png";
 import SkeletonLoader from "../../../components/SkeletonLoader";
 import { API_URL } from "../../../API/API";
 
-
 export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(true); // Controla si está cargando
-  const toast = useToast();
   const [emailStatus, setEmailStatus] = useState("idle"); // idle, checking, valid, invalid
   const [isSending, setIsSending] = useState(false); // NUEVO estado
   const [passwordStrength, setPasswordStrength] = useState(0); // de 0 a 100
@@ -74,7 +84,7 @@ export default function RegisterScreen({ navigation }) {
   
   const handleRegister = async () => {
     if (!validateEmail(email)) {
-      toast.show("Por favor, introduce un correo válido", {
+      Toast.show("Por favor, introduce un correo válido", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -83,7 +93,7 @@ export default function RegisterScreen({ navigation }) {
     }
     
     if (password === "" || confirmPassword === "") {
-      toast.show("Por favor, introduzca una contraseña", {
+      Toast.show("Por favor, introduzca una contraseña", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -92,7 +102,7 @@ export default function RegisterScreen({ navigation }) {
     }
     
     if (password !== confirmPassword) {
-      toast.show("Las contraseñas no coinciden", {
+      Toast.show("Las contraseñas no coinciden", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -101,7 +111,7 @@ export default function RegisterScreen({ navigation }) {
     }
     
     if (emailStatus !== "valid") {
-      toast.show("Correo inválido o ya registrado", {
+      Toast.show("Correo inválido o ya registrado", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -127,7 +137,7 @@ export default function RegisterScreen({ navigation }) {
     } catch (error) {
       setIsSending(false); // Reactiva el botón si hay error
       console.error("Error comprobando correo:", error);
-      toast.show("Error al comprobar el correo", {
+      Toast.show("Error al comprobar el correo", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -151,14 +161,14 @@ export default function RegisterScreen({ navigation }) {
       
       if (response.ok) {
         console.log(`Correo enviado a ${email} con código: ${code}`);
-        toast.show("Correo enviado", {
+        Toast.show("Correo enviado", {
           type: "info",
           placement: "top",
           duration: 3000,
         });
       } else {
         console.error("Error al enviar el correo, código de estado:", response.status);
-        toast.show("Error al enviar correo", {
+        Toast.show("Error al enviar correo", {
           type: "danger",
           placement: "top",
           duration: 3000,
@@ -166,7 +176,7 @@ export default function RegisterScreen({ navigation }) {
       }
     } catch (error) {
       console.error("Error de red:", error);
-      toast.show("Error de red", {
+      Toast.show("Error de red", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -187,10 +197,21 @@ export default function RegisterScreen({ navigation }) {
     return <SkeletonLoader />; // Muestra el skeleton loader mientras se carga
   }
   
-  return (
-    <View style={styles.container}>
-      <Image source={mainLogo} style={styles.registerImage} />
-      <View style={styles.formContainer}>
+ return (
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: styles.container.backgroundColor || "#000" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.select({ ios: 0, android: 20 })}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <ScrollView
+          style={{ flex: 1, backgroundColor: "transparent" }}
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={[styles.container, { padding: 16 }]}>
+            <Image source={mainLogo} style={styles.registerImage} />
+            <View style={styles.formContainer}>
       <View style={{ flexDirection: "row", alignItems: "center", position: "relative" }}>
       <TextInput
   placeholder="Correo electrónico"
@@ -346,8 +367,11 @@ export default function RegisterScreen({ navigation }) {
     <Text style={styles.modernButtonText}>Registrarse</Text>
   )}
 </TouchableOpacity>
-
-      </View>
-    </View>
+</View>
+          </View>
+        </ScrollView>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
+ 
   );
 }

@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { View, TextInput, TouchableOpacity, Text } from "react-native";
 import styles from "../../../styles";
-import { useToast } from "react-native-toast-message";
+import Toast from "react-native-toast-message";
 import { API_URL } from "../../../API/API";
 
 
@@ -11,7 +11,7 @@ const REGISTER_ENDPOINT = "/auth/register-user";
 export default function VerifyEmailScreen({ route, navigation }) {
   const { email, password, roles, verificationCode } = route.params;
   const [inputCode, setInputCode] = useState("");
-  const toast = useToast();
+  
 
   const handleVerify = async () => {
     if (inputCode === verificationCode) {
@@ -34,7 +34,7 @@ export default function VerifyEmailScreen({ route, navigation }) {
         });
   
         console.log(response);
-        toast.show("Registro exitoso", {
+        Toast.show("Registro exitoso", {
           type: "success",
           placement: "top",
           duration: 3000,
@@ -44,14 +44,14 @@ export default function VerifyEmailScreen({ route, navigation }) {
   
       } catch (error) {
         console.error("Error al registrar:", error.response?.data || error.message);
-        toast.show("Error al completar el registro", {
+        Toast.show("Error al completar el registro", {
           type: "danger",
           placement: "top",
           duration: 3000,
         });
       }
     } else {
-      toast.show("El código ingresado es incorrecto.", {
+      Toast.show("El código ingresado es incorrecto.", {
         type: "danger",
         placement: "top",
         duration: 3000,
@@ -63,7 +63,7 @@ export default function VerifyEmailScreen({ route, navigation }) {
   const handleResend = () => {
     const newCode = Math.floor(100000 + Math.random() * 900000).toString();
     console.log(`Reenviando código a ${email}: ${newCode}`);
-    toast.show("Correo reenviado con un nuevo código.", {
+    Toast.show("Correo reenviado con un nuevo código.", {
       type: "info",
       placement: "top",
       duration: 3000,
