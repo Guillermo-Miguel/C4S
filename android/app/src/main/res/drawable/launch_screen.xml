@@ -1,0 +1,14 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- Fondo de color -->
+  <item android:drawable="@android:color/black" />
+
+  <!-- Tu imagen de splash, escalada para rellenar -->
+  <item>
+    <bitmap
+      android:src="@drawable/splash"        
+      android:gravity="fill"                
+      android:tileMode="disabled" />
+  </item>
+
+</layer-list>

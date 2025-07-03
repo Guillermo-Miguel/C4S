@@ -322,7 +322,7 @@ const handleConfirmEndTime = (date) => {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Crear Evento</Text>
         <Text style={styles.Sublabel}>
-          Sube a la L4S tu evento especificando a los usuarios varias
+          Sube a C4S tu evento especificando a los usuarios varias
           especificaciones como imagen de cartel, descripción, fechas e incluso
           redes. Todos los anuncios serán verificados por nuestro equipo para
           verificar la integridad de estos. No se permitirá contenido explícito.
