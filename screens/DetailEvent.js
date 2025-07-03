@@ -255,7 +255,7 @@ return (
             {item.verificated ? (
               <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
                 <FontAwesome5
-                  name="check-circle"
+                  name="shield-alt"
                   size={18}
                   color="#1DA1F2"
                   style={{ marginRight: 5 }}
@@ -320,6 +320,32 @@ return (
             <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
               <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Fecha: </Text>
               {item.date}
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+            <FontAwesome5
+              name="hourglass-half"
+              size={18}
+              color="rgb(124, 44, 177)"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
+              <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Apertura: </Text>
+              {item.hour} 
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+            <FontAwesome5
+              name="hourglass-end"
+              size={18}
+              color="rgb(124, 44, 177)"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={{ fontSize: 16, color: "#CCCCCC" }}>
+              <Text style={{ fontWeight: "bold", color: "#FFD700" }}>Cierre: </Text>
+              {item.endHour} 
             </Text>
           </View>
 

@@ -86,7 +86,7 @@ export default function EventListItem({ item, navigation }) {
           <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 10 }}>
             <FontAwesome5 name="check-circle" size={18} color="#1DA1F2" style={{ marginRight: 5 }} />
             <Text style={{ fontSize: 14, fontWeight: "bold", color: "white" }}>
-              Verificado por L4S
+              Verificado
             </Text>
           </View>
         ) : (

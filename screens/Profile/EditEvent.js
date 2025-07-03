@@ -31,6 +31,8 @@ export default function EditEvent({ route, navigation }) {
   
 
   const { event } = route.params;
+  const chatsArray = Array.isArray(event.chats) ? event.chats : [];
+
   const user = useContext(UserContext);
   const email = user?.email;
   // Se carga el estado inicial, incluyendo el valor booleano para "cancel"
@@ -483,9 +485,14 @@ export default function EditEvent({ route, navigation }) {
           </View>
         ))}
                   {/* Sección de Chats */}
-                  <View style={styles.chatEditSectionContainer} >
-            <ChatsEdit chats={event.chats} eventId={event.id} userName={email} />
-          </View>
+  <View style={styles.chatEditSectionContainer}>
+         <ChatsEdit
+           // uso el array “seguro”
+           chats={chatsArray}
+           eventId={event.id}
+           userName={email}
+         />
+       </View>
 
     
         {/* Botón de Cancelar Evento (solo se muestra si el evento no está cancelado) */}
@@ -623,7 +630,7 @@ export default function EditEvent({ route, navigation }) {
               onValueChange={(itemValue) => setSelectedProvince(itemValue)}
               style={style.picker}
             >
-              {provinces.map((prov, idx) => (
+              {(provinces || []).map((prov, idx) => (
                 <Picker.Item key={idx} label={prov} value={prov} />
               ))}
             </Picker>
@@ -659,7 +666,7 @@ export default function EditEvent({ route, navigation }) {
               onValueChange={(itemValue) => setSelectedStyle(itemValue)}
               style={style.picker}
             >
-              {styleOptions.map((opt, idx) => (
+              {(styleOptions || []).map((opt, idx) => (
                 <Picker.Item key={idx} label={opt} value={opt} />
               ))}
             </Picker>
@@ -709,7 +716,7 @@ export default function EditEvent({ route, navigation }) {
             {!freeEvent && (
               <>
                 <View style={style.priceOptionsContainer}>
-                  {priceOptions.map((opt, idx) => (
+                 {(priceOptions || []).map((opt, idx) => (
                     <TouchableOpacity
                       key={idx}
                       style={[

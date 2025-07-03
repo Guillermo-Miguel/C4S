@@ -91,8 +91,8 @@ android {
         applicationId 'com.grandmikeyt.C4S'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion 35
-        versionCode 7
-        versionName "1.0.52"
+        versionCode 8
+        versionName "1.0.82"
     }
     signingConfigs {
         release {
